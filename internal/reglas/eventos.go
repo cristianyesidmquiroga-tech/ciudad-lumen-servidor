@@ -20,6 +20,11 @@ const (
 	EventoPago            TipoEvento = "pago"
 	EventoCobro           TipoEvento = "cobro"
 	EventoDeuda           TipoEvento = "deuda"
+	EventoVenta           TipoEvento = "venta"
+	EventoHipoteca        TipoEvento = "hipoteca"
+	EventoDeshipoteca     TipoEvento = "deshipoteca"
+	EventoQuiebra         TipoEvento = "quiebra"
+	EventoFin             TipoEvento = "fin"
 	EventoTurno           TipoEvento = "turno"
 )
 

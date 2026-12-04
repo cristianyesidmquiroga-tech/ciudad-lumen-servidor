@@ -109,6 +109,11 @@ func (p *Partida) TerminarTurno(j int) error {
 	if len(p.Deudas) > 0 {
 		return ErrDeudaPendiente
 	}
+	p.pasarTurno()
+	return nil
+}
+
+func (p *Partida) pasarTurno() {
 	p.DoblesSeguidos = 0
 	p.OtraTirada = false
 	p.Fase = FaseTirar
@@ -120,7 +125,6 @@ func (p *Partida) TerminarTurno(j int) error {
 		}
 	}
 	p.evento(Evento{Tipo: EventoTurno, Jugador: p.Turno})
-	return nil
 }
 
 func (p *Partida) Predial(j int) int {
