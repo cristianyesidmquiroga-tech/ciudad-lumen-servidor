@@ -60,7 +60,7 @@ func (p *Partida) PagarFianza(j int) error {
 		return ErrSinFondos
 	}
 	jug.Efectivo -= MultaComisaria
-	p.evento(Evento{Tipo: EventoPago, Jugador: j, Monto: MultaComisaria})
+	p.evento(Evento{Tipo: EventoPago, Jugador: j, Monto: MultaComisaria, A: Banco})
 	p.liberar(j)
 	return nil
 }

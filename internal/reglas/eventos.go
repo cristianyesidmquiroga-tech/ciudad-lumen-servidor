@@ -29,6 +29,7 @@ const (
 )
 
 // Evento es lo que la vista reproduce en orden; el estado ya quedó aplicado.
+// A es quien recibe la plata (Banco = -1) en pago, deuda, arriendo y quiebra; en los demás no cuenta.
 type Evento struct {
 	Tipo    TipoEvento `json:"tipo"`
 	Jugador int        `json:"jugador"`
@@ -36,6 +37,12 @@ type Evento struct {
 	Monto   int        `json:"monto,omitempty"`
 	Dados   [2]int     `json:"dados,omitzero"`
 	Carta   int        `json:"carta,omitempty"`
+	A       int        `json:"a"`
+}
+
+// LlevaA dice si el campo A cuenta en este tipo de evento.
+func (t TipoEvento) LlevaA() bool {
+	return t == EventoPago || t == EventoDeuda || t == EventoArriendo || t == EventoQuiebra
 }
 
 func (p *Partida) evento(e Evento) {
