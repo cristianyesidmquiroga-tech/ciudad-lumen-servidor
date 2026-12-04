@@ -59,8 +59,14 @@ type conexion struct {
 	tiempos Tiempos
 }
 
-func (m manejador) ws(w http.ResponseWriter, r *http.Request) {
-	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: origenesPermitidos})
+func (m *manejador) ws(w http.ResponseWriter, r *http.Request) {
+	ip := m.ipDe(r)
+	if !m.entrar(ip) {
+		http.Error(w, "Hay demasiadas conexiones abiertas desde tu red.", http.StatusTooManyRequests)
+		return
+	}
+	defer m.salir(ip)
+	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: m.acceso.Origenes})
 	if err != nil {
 		return
 	}
