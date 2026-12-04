@@ -25,6 +25,8 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 - El cliente nunca manda resultados (dados, cartas, montos), solo intenciones. Cada acción valida turno y fase antes de tocar el estado.
 - El índice del jugador sale de la conexión (su asiento), nunca del mensaje del cliente.
 - Lo que va al cliente se arma aparte: nunca se serializa `Partida` entera, porque el orden de los mazos es secreto.
+- El tablero es un dato (`internal/reglas/tableros/*.json`), no código: número de casillas, tipos, barrios, precios, banco y cartas salen de ahí. Nada en Go supone 36 casillas, 8 barrios ni 4 estaciones.
+- Toda regla nueva se prueba con `enCadaTablero` además del tablero de ejemplo. Un tipo de casilla sin reglas (servicios) se rechaza al cargar hasta que tenga su PR.
 - Los textos, precios y arriendos del tablero solo existen aquí; el cliente los recibe del servidor.
 - Nada de premios en dinero real, apuestas ni cajas de botín (Ley 643 de 2001); los lúmenes no salen de la partida.
 - Ningún nombre, texto, casilla ni arte de otro juego del género.
@@ -36,7 +38,8 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 
 ## Estructura
 
-- `internal/reglas/`: motor de reglas puro (tablero, dados, turno, compra, arriendo, construcción, comisaría y cartas), con sus pruebas al lado.
+- `internal/reglas/`: motor de reglas puro (carga del tablero, dados, turno, compra, arriendo, construcción, comisaría y cartas), con sus pruebas al lado.
+- `internal/reglas/tableros/`: tableros en JSON embebidos con `go:embed`.
 - `docs/`: `learnings.md` con errores ya vividos.
 - `.github/`: workflows (`pruebas.yml`, `codeql.yml`, `calidad.yml`), Dependabot y plantilla de PR.
 - Cuando llegue la red: `cmd/api/main.go`, `internal/{api,config,db,sala}` y `docker/` según la skill `estructura-go`.
