@@ -25,6 +25,17 @@ func partidaEn(t *testing.T, tab *Tablero, n int) (*Partida, *azarFijo) {
 	return p, az
 }
 
+// rechazarCalle no la compra y deja la subasta desierta.
+func rechazarCalle(t *testing.T, p *Partida, j int) {
+	t.Helper()
+	if err := p.NoComprar(j); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.CerrarSubasta(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func dar(p *Partida, j int, casillas ...int) {
 	for _, c := range casillas {
 		p.Propiedades[c].Dueno = j

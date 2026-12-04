@@ -4,7 +4,7 @@
 
 Authoritative server for **Ciudad Lumen**, an original property-trading board game set in a fictional city, played online with play money only (lumens, `L`). The server owns the dice, the decks, the cash and every rule; the Godot client only sends intents and shows the results.
 
-This repository currently holds the pure rules engine in `internal/reglas`. The board is data, not code: `internal/reglas/tableros/lumen.json` (36 squares, 24 streets in 8 districts, 4 stations, 32 cards) is embedded and validated on load, and the engine plays any valid board. It covers the price and rent table, cryptographically secure dice that tests can replace, movement and the Start payment (L 250 minus property tax), buying, rent (a complete district doubles base rent), even building, buildings, the police station and the 32 cards.
+This repository currently holds the pure rules engine in `internal/reglas`. The board is data, not code: `internal/reglas/tableros/lumen.json` (36 squares, 24 streets in 8 districts, 4 stations, 32 cards) is embedded and validated on load, and the engine plays any valid board. It covers the price and rent table, cryptographically secure dice that tests can replace, movement and the Start payment (L 250 minus property tax), buying, the mandatory auction when a player does not buy (bids of L 10, L 50 or L 100, cash only, highest bid pays the bank), rent (a complete district doubles base rent), even building, buildings, the police station and the 32 cards.
 
 ```bash
 go vet ./...
@@ -28,7 +28,8 @@ El motor de reglas en `internal/reglas`, sin red ni base de datos:
 | `azar.go` | Dados y barajas con `crypto/rand`; las pruebas inyectan valores fijos |
 | `partida.go` | Jugadores (2 a 6, L 2.000 cada uno), banco según el tablero, predial, patrimonio, deudas y cambio de turno |
 | `turno.go` | Tirar, dobles, tres dobles, Salida (L 250 menos predial) y la Comisaría |
-| `propiedades.go` | Comprar y cobrar arriendo; barrio completo dobla la base y las estaciones suben de 30 a 240 |
+| `propiedades.go` | Comprar o abrir la subasta, y cobrar arriendo; barrio completo dobla la base y las estaciones suben de 30 a 240 |
+| `subasta.go` | Subasta obligatoria cuando el jugador no compra: pujan todos los activos de a L 10, L 50 o L 100 y solo con su efectivo; la más alta paga al banco y se queda la calle. El reloj de 8 segundos lo lleva la red |
 | `construir.go` | Casas de forma pareja, máximo 4, y edificio que devuelve las 4 casas al banco |
 | `cartas.go` | Mazos de Sorpresa y Caja Vecinal y el efecto de cada carta |
 | `eventos.go` | Lista ordenada de lo que pasó, para que el cliente lo anime |

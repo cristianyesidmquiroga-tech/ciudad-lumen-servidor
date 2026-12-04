@@ -31,6 +31,7 @@ const (
 	FaseComprar
 	FaseFinal
 	FaseTerminada
+	FaseSubasta
 )
 
 type Jugador struct {
@@ -66,6 +67,7 @@ type Partida struct {
 	DoblesSeguidos int
 	OtraTirada     bool
 	Pendiente      int
+	Subasta        *Subasta
 	CasasBanco     int
 	EdificiosBanco int
 	Sorpresa       Mazo
