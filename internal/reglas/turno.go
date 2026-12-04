@@ -11,6 +11,9 @@ func (p *Partida) Tirar(j int) error {
 	if err := p.validarTurno(j, FaseTirar); err != nil {
 		return err
 	}
+	if p.tieneDeudas(j) {
+		return ErrDeudaPendiente
+	}
 	t := TirarDados(p.azar)
 	p.evento(Evento{Tipo: EventoDados, Jugador: j, Dados: [2]int{t.A, t.B}})
 	p.Fase = FaseFinal

@@ -69,7 +69,11 @@ func (t *Tablero) NumCasillas() int {
 	return len(t.Casillas)
 }
 
+// Comprable es falso para un índice fuera del tablero: el número puede venir del cliente.
 func (t *Tablero) Comprable(casilla int) bool {
+	if casilla < 0 || casilla >= len(t.Casillas) {
+		return false
+	}
 	tipo := t.Casillas[casilla].Tipo
 	return tipo == TipoCalle || tipo == TipoEstacion
 }
