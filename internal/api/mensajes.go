@@ -91,7 +91,7 @@ func (c *conexion) hola(d json.RawMessage) error {
 	if err := leerDatos(d, &h); err != nil {
 		return err
 	}
-	if h.Version != VersionProtocolo {
+	if h.Version < VersionMinima || h.Version > VersionProtocolo {
 		return errVersion
 	}
 	c.saludo = true

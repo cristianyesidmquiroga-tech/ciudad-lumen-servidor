@@ -25,7 +25,7 @@ Cambios desde la versión 1: el tipo de casilla va en texto; la foto trae `pares
 
 | `t` | `d` | Quién y cuándo |
 |---|---|---|
-| `hola` | `{"version": 2}` | Primero, en menos de 5 s. |
+| `hola` | `{"version": 2}` | Primero, en menos de 5 s. Se acepta 1 o 2: la versión 2 solo agregó campos y cambió el tipo de casilla a texto. |
 | `crear_sala` | `{"nombre": "Ana"}` | Crea la sala y sienta al anfitrión en el puesto 0. |
 | `unirse` | `{"codigo": "K7M2QX", "nombre": "Leo"}` | Entra a una sala en espera con su código. |
 | `elegir` | `{"personaje": "gato", "color": "#30a46c", "ficha": "torre"}` | En la sala de espera. Los tres son opcionales: se cambia lo que venga. |

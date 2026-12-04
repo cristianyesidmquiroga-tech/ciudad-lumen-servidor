@@ -14,6 +14,8 @@ import (
 
 const (
 	VersionProtocolo = 2
+	// VersionMinima sigue aceptando la 1: la versión 2 solo agregó campos y la web en uso manda 1.
+	VersionMinima    = 1
 	limiteMensaje    = 4096
 	plazoEscritura   = 5 * time.Second
 	erroresPorMinuto = 10
