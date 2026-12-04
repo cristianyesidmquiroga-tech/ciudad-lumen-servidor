@@ -36,15 +36,15 @@ type Carta struct {
 	Destino int
 }
 
-// Mazo guarda IDs de Cartas; el índice 0 es la carta de arriba.
+// Mazo guarda IDs de Tablero.Cartas; el índice 0 es la carta de arriba.
 type Mazo struct {
 	Tipo   TipoMazo
 	Cartas []int
 }
 
-func nuevoMazo(tipo TipoMazo, azar Azar) Mazo {
+func nuevoMazo(cartas []Carta, tipo TipoMazo, azar Azar) Mazo {
 	m := Mazo{Tipo: tipo}
-	for _, c := range Cartas {
+	for _, c := range cartas {
 		if c.Mazo == tipo {
 			m.Cartas = append(m.Cartas, c.ID)
 		}
@@ -53,18 +53,18 @@ func nuevoMazo(tipo TipoMazo, azar Azar) Mazo {
 	return m
 }
 
-func (m *Mazo) robar() Carta {
+func (m *Mazo) robar(t *Tablero) Carta {
 	id := m.Cartas[0]
 	m.Cartas = m.Cartas[1:]
-	c := cartaPorID(id)
+	c := t.Carta(id)
 	if c.Accion != AccionFianza {
 		m.Cartas = append(m.Cartas, id)
 	}
 	return c
 }
 
-func (m *Mazo) devolverFianza() {
-	for _, c := range Cartas {
+func (m *Mazo) devolverFianza(t *Tablero) {
+	for _, c := range t.Cartas {
 		if c.Mazo == m.Tipo && c.Accion == AccionFianza {
 			m.Cartas = append(m.Cartas, c.ID)
 			return
@@ -80,7 +80,7 @@ func (p *Partida) mazo(t TipoMazo) *Mazo {
 }
 
 func (p *Partida) sacarCarta(j int, m *Mazo) {
-	c := m.robar()
+	c := m.robar(p.Tablero)
 	p.evento(Evento{Tipo: EventoCarta, Jugador: j, Carta: c.ID})
 	p.aplicarCarta(j, c)
 }
@@ -96,10 +96,11 @@ func (p *Partida) aplicarCarta(j int, c Carta) {
 		p.avanzarHasta(j, c.Destino)
 		p.resolverCasilla(j)
 	case AccionSiguienteEstacion:
-		p.avanzarHasta(j, SiguienteEstacion(jug.Posicion))
+		p.avanzarHasta(j, p.Tablero.SiguienteEstacion(jug.Posicion))
 		p.resolverCasilla(j)
 	case AccionRetroceder:
-		p.moverA(j, (jug.Posicion-c.Monto+NumCasillas)%NumCasillas)
+		n := p.Tablero.NumCasillas()
+		p.moverA(j, (jug.Posicion-c.Monto+n)%n)
 		p.resolverCasilla(j)
 	case AccionComisaria:
 		p.enviarAComisaria(j)
@@ -161,8 +162,4 @@ func (p *Partida) esExtremo(j int, gana func(a, b int) bool) bool {
 		}
 	}
 	return true
-}
-
-func cartaPorID(id int) Carta {
-	return Cartas[id-1]
 }

@@ -1,8 +1,12 @@
 package reglas
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
-func TestTablero_Casillas(t *testing.T) {
+func TestLumen_Casillas(t *testing.T) {
+	lumen := TableroLumen()
 	nombres := []string{
 		"Salida", "Calle del Muelle", "Caja Vecinal", "Callejón de las Redes", "Calle Faro Chico",
 		"Estación Faro", "Calle Guayacán", "Pasaje Orquídea", "Avenida Girasol", "Comisaría",
@@ -13,19 +17,20 @@ func TestTablero_Casillas(t *testing.T) {
 		"¡A la comisaría!", "Avenida de las Torres", "Calle de la Bolsa", "Sorpresa", "Plaza Cristal",
 		"Estación Torres", "Mirador Alto", "Camino del Bosque", "Cumbre Lumen",
 	}
-	if len(nombres) != NumCasillas {
+	if len(nombres) != lumen.NumCasillas() {
 		t.Fatalf("la prueba lista %d casillas", len(nombres))
 	}
 	for i, n := range nombres {
-		if Tablero[i].Nombre != n || Tablero[i].Indice != i {
-			t.Errorf("casilla %d = %q (índice %d); quería %q", i, Tablero[i].Nombre, Tablero[i].Indice, n)
+		if c := lumen.Casillas[i]; c.Nombre != n || c.Indice != i {
+			t.Errorf("casilla %d = %q (índice %d); quería %q", i, c.Nombre, c.Indice, n)
 		}
 	}
 }
 
-func TestTablero_Conteos(t *testing.T) {
+func TestLumen_Conteos(t *testing.T) {
+	lumen := TableroLumen()
 	conteo := map[TipoCasilla]int{}
-	for _, c := range Tablero {
+	for _, c := range lumen.Casillas {
 		conteo[c.Tipo]++
 	}
 	esperado := map[TipoCasilla]int{
@@ -37,28 +42,32 @@ func TestTablero_Conteos(t *testing.T) {
 			t.Errorf("tipo %d: %d casillas; quería %d", tipo, conteo[tipo], n)
 		}
 	}
-	for b := PuertoViejo; b <= LasColinas; b++ {
-		if n := len(CallesDeBarrio(b)); n != CallesPorBarrio {
+	if len(lumen.Barrios) != 8 {
+		t.Errorf("hay %d barrios", len(lumen.Barrios))
+	}
+	for b := puertoViejo; b <= lasColinas; b++ {
+		if n := len(callesLumen(b)); n != 3 {
 			t.Errorf("barrio %d tiene %d calles", b, n)
 		}
 	}
 }
 
-func TestTablero_Esquinas(t *testing.T) {
-	casos := map[int]TipoCasilla{
-		CasillaSalida: TipoSalida, CasillaComisaria: TipoComisaria,
-		CasillaParque: TipoParque, CasillaALaComisaria: TipoALaComisaria,
-	}
+func TestLumen_Esquinas(t *testing.T) {
+	lumen := TableroLumen()
+	casos := map[int]TipoCasilla{0: TipoSalida, 9: TipoComisaria, 18: TipoParque, 27: TipoALaComisaria}
 	for i, tipo := range casos {
-		if Tablero[i].Tipo != tipo {
-			t.Errorf("casilla %d es tipo %d; quería %d", i, Tablero[i].Tipo, tipo)
+		if lumen.Casillas[i].Tipo != tipo {
+			t.Errorf("casilla %d es tipo %d; quería %d", i, lumen.Casillas[i].Tipo, tipo)
 		}
+	}
+	if lumen.Comisaria != 9 || lumen.CasasBanco != 36 || lumen.EdificiosBanco != 12 {
+		t.Fatalf("comisaría %d banco %d casas y %d edificios", lumen.Comisaria, lumen.CasasBanco, lumen.EdificiosBanco)
 	}
 }
 
-func TestTablero_ValorTotalDeCallesYEstaciones(t *testing.T) {
+func TestLumen_ValorTotalDeCallesYEstaciones(t *testing.T) {
 	total := 0
-	for _, c := range Tablero {
+	for _, c := range TableroLumen().Casillas {
 		total += c.Precio
 	}
 	if total != 7790 {
@@ -67,8 +76,8 @@ func TestTablero_ValorTotalDeCallesYEstaciones(t *testing.T) {
 }
 
 // La curva del reglamento: con edificio se cobra lo que vale la calle construida.
-func TestTablero_CurvaDeArriendos(t *testing.T) {
-	for _, c := range Tablero {
+func TestLumen_CurvaDeArriendos(t *testing.T) {
+	for _, c := range TableroLumen().Casillas {
 		if c.Tipo != TipoCalle {
 			continue
 		}
@@ -86,7 +95,7 @@ func TestTablero_CurvaDeArriendos(t *testing.T) {
 	}
 }
 
-func TestTablero_FilasDeLaTabla(t *testing.T) {
+func TestLumen_FilasDeLaTabla(t *testing.T) {
 	casos := []struct {
 		casilla   int
 		precio    int
@@ -105,7 +114,7 @@ func TestTablero_FilasDeLaTabla(t *testing.T) {
 		{35, 500, [6]int{40, 175, 525, 1140, 1435, 1750}, 250, 250},
 	}
 	for _, tc := range casos {
-		c := Tablero[tc.casilla]
+		c := TableroLumen().Casillas[tc.casilla]
 		t.Run(c.Nombre, func(t *testing.T) {
 			if c.Precio != tc.precio || c.Arriendos != tc.arriendos || c.Casa != tc.casa || c.Hipoteca != tc.hipoteca {
 				t.Fatalf("fila = %d %v %d %d; quería %d %v %d %d",
@@ -115,31 +124,32 @@ func TestTablero_FilasDeLaTabla(t *testing.T) {
 	}
 }
 
-func TestTablero_Estaciones(t *testing.T) {
+func TestLumen_Estaciones(t *testing.T) {
+	lumen := TableroLumen()
 	for _, i := range []int{5, 14, 23, 32} {
-		c := Tablero[i]
+		c := lumen.Casillas[i]
 		if c.Tipo != TipoEstacion || c.Precio != 250 || c.Hipoteca != 125 {
 			t.Errorf("%s: tipo %d precio %d hipoteca %d", c.Nombre, c.Tipo, c.Precio, c.Hipoteca)
 		}
 	}
-	if ArriendoEstacion != [5]int{0, 30, 60, 120, 240} {
-		t.Fatalf("arriendos de estación = %v", ArriendoEstacion)
+	if !slices.Equal(lumen.ArriendoEstacion, []int{0, 30, 60, 120, 240}) {
+		t.Fatalf("arriendos de estación = %v", lumen.ArriendoEstacion)
 	}
 }
 
-func TestSiguienteEstacion(t *testing.T) {
+func TestLumen_SiguienteEstacion(t *testing.T) {
 	casos := map[int]int{0: 5, 5: 14, 12: 14, 30: 32, 32: 5, 35: 5}
 	for desde, quiere := range casos {
-		if got := SiguienteEstacion(desde); got != quiere {
+		if got := TableroLumen().SiguienteEstacion(desde); got != quiere {
 			t.Errorf("SiguienteEstacion(%d) = %d; quería %d", desde, got, quiere)
 		}
 	}
 }
 
-func TestComprable(t *testing.T) {
+func TestLumen_Comprable(t *testing.T) {
 	casos := map[int]bool{0: false, 1: true, 2: false, 5: true, 9: false, 12: false, 18: false, 27: false, 35: true}
 	for i, quiere := range casos {
-		if Comprable(i) != quiere {
+		if TableroLumen().Comprable(i) != quiere {
 			t.Errorf("Comprable(%d) = %v", i, !quiere)
 		}
 	}

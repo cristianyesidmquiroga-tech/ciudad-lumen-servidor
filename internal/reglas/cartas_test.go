@@ -8,7 +8,7 @@ import (
 func TestCartas_Mazos(t *testing.T) {
 	porMazo := map[TipoMazo]int{}
 	fianzas := map[TipoMazo]int{}
-	for i, c := range Cartas {
+	for i, c := range TableroLumen().Cartas {
 		if c.ID != i+1 {
 			t.Fatalf("la carta en la posición %d tiene ID %d", i, c.ID)
 		}
@@ -28,7 +28,7 @@ func TestCartas_Mazos(t *testing.T) {
 }
 
 func TestCartas_MazosBarajados(t *testing.T) {
-	p, err := NuevaPartida([]string{"Ana", "Beto"}, AzarSeguro{})
+	p, err := NuevaPartida(TableroLumen(), []string{"Ana", "Beto"}, AzarSeguro{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestCartas_MazosBarajados(t *testing.T) {
 			t.Fatalf("mazo %d con cartas repetidas o faltantes: %v", m.Tipo, m.Cartas)
 		}
 		for _, id := range ids {
-			if cartaPorID(id).Mazo != m.Tipo {
+			if TableroLumen().Carta(id).Mazo != m.Tipo {
 				t.Fatalf("carta %d en el mazo equivocado", id)
 			}
 		}
@@ -109,7 +109,7 @@ func TestCartas_Efectos(t *testing.T) {
 		{id: 32, desde: 20, efectivo: 2000, otros: 1985, posicion: 20},
 	}
 	for _, tc := range casos {
-		c := cartaPorID(tc.id)
+		c := TableroLumen().Carta(tc.id)
 		t.Run(c.Texto, func(t *testing.T) {
 			p, _ := partidaDePrueba(t, 3)
 			p.Fase = FaseFinal
@@ -185,7 +185,7 @@ func TestCartas_AlCaerEnLaCasilla(t *testing.T) {
 
 // construido le da a j=0 Puerto Viejo con 1, 1 casas y un edificio: 2 casas, 1 edificio, predial 60.
 func construido(p *Partida) {
-	pv := CallesDeBarrio(PuertoViejo)
+	pv := callesLumen(puertoViejo)
 	dar(p, 0, pv...)
 	niveles(p, pv, 1, 1, 5)
 }

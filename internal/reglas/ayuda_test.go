@@ -8,9 +8,15 @@ import (
 
 func partidaDePrueba(t *testing.T, n int) (*Partida, *azarFijo) {
 	t.Helper()
+	return partidaEn(t, TableroLumen(), n)
+}
+
+// partidaEn deja a los jugadores en orden alfabético para que el índice 0 sea Ana.
+func partidaEn(t *testing.T, tab *Tablero, n int) (*Partida, *azarFijo) {
+	t.Helper()
 	az := &azarFijo{}
 	nombres := []string{"Ana", "Beto", "Caro", "Dani", "Eva", "Fede"}[:n]
-	p, err := NuevaPartida(nombres, az)
+	p, err := NuevaPartida(tab, nombres, az)
 	if err != nil {
 		t.Fatalf("NuevaPartida: %v", err)
 	}
@@ -49,4 +55,15 @@ func esperarError(t *testing.T, got, want error) {
 	if got != want {
 		t.Fatalf("error = %v; quería %v", got, want)
 	}
+}
+
+// Barrios del tablero de ejemplo, en el orden de tableros/lumen.json.
+const (
+	puertoViejo      Barrio = 1
+	centroFinanciero Barrio = 7
+	lasColinas       Barrio = 8
+)
+
+func callesLumen(b Barrio) []int {
+	return TableroLumen().CallesDeBarrio(b)
 }

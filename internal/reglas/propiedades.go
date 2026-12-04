@@ -4,7 +4,7 @@ func (p *Partida) Comprar(j int) error {
 	if err := p.validarTurno(j, FaseComprar); err != nil {
 		return err
 	}
-	precio := Tablero[p.Pendiente].Precio
+	precio := p.Tablero.Casillas[p.Pendiente].Precio
 	jug := p.Jugadores[j]
 	if jug.Efectivo < precio {
 		return ErrSinFondos
@@ -34,9 +34,9 @@ func (p *Partida) Arriendo(casilla int) int {
 	if !ok || pr.Dueno == Banco || pr.Hipotecada {
 		return 0
 	}
-	c := Tablero[casilla]
+	c := p.Tablero.Casillas[casilla]
 	if c.Tipo == TipoEstacion {
-		return ArriendoEstacion[p.estacionesDe(pr.Dueno)]
+		return p.Tablero.ArriendoEstacion[p.estacionesDe(pr.Dueno)]
 	}
 	if pr.Nivel == 0 && p.barrioCompleto(pr.Dueno, c.Barrio) {
 		return 2 * c.Arriendos[0]
@@ -59,7 +59,7 @@ func (p *Partida) caerEnPropiedad(j, casilla int) {
 }
 
 func (p *Partida) barrioCompleto(j int, b Barrio) bool {
-	for _, i := range CallesDeBarrio(b) {
+	for _, i := range p.Tablero.CallesDeBarrio(b) {
 		if p.Propiedades[i].Dueno != j {
 			return false
 		}
@@ -70,7 +70,7 @@ func (p *Partida) barrioCompleto(j int, b Barrio) bool {
 func (p *Partida) estacionesDe(j int) int {
 	n := 0
 	for i, pr := range p.Propiedades {
-		if Tablero[i].Tipo == TipoEstacion && pr.Dueno == j {
+		if p.Tablero.Casillas[i].Tipo == TipoEstacion && pr.Dueno == j {
 			n++
 		}
 	}

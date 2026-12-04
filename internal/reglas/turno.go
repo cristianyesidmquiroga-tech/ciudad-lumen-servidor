@@ -57,7 +57,7 @@ func (p *Partida) UsarCartaFianza(j int) error {
 	}
 	tipo := jug.Fianzas[0]
 	jug.Fianzas = jug.Fianzas[1:]
-	p.mazo(tipo).devolverFianza()
+	p.mazo(tipo).devolverFianza(p.Tablero)
 	p.liberar(j)
 	return nil
 }
@@ -98,29 +98,31 @@ func (p *Partida) liberar(j int) {
 
 func (p *Partida) enviarAComisaria(j int) {
 	jug := p.Jugadores[j]
-	jug.Posicion = CasillaComisaria
+	jug.Posicion = p.Tablero.Comisaria
 	jug.EnComisaria = true
 	jug.IntentosComisaria = 0
 	p.OtraTirada = false
 	p.DoblesSeguidos = 0
 	p.Fase = FaseFinal
-	p.evento(Evento{Tipo: EventoComisaria, Jugador: j, Casilla: CasillaComisaria})
+	p.evento(Evento{Tipo: EventoComisaria, Jugador: j, Casilla: jug.Posicion})
 }
 
 // avanzar cobra Salida al pasar o caer; retroceder usa moverA y no cobra.
 func (p *Partida) avanzar(j, pasos int) {
 	jug := p.Jugadores[j]
+	n := p.Tablero.NumCasillas()
 	destino := jug.Posicion + pasos
-	if destino >= NumCasillas {
+	if destino >= n {
 		monto := p.CobroSalida(j)
 		jug.Efectivo += monto
 		p.evento(Evento{Tipo: EventoSalida, Jugador: j, Monto: monto})
 	}
-	p.moverA(j, destino%NumCasillas)
+	p.moverA(j, destino%n)
 }
 
 func (p *Partida) avanzarHasta(j, casilla int) {
-	pasos := (casilla - p.Jugadores[j].Posicion + NumCasillas) % NumCasillas
+	n := p.Tablero.NumCasillas()
+	pasos := (casilla - p.Jugadores[j].Posicion + n) % n
 	p.avanzar(j, pasos)
 }
 
@@ -131,7 +133,7 @@ func (p *Partida) moverA(j, casilla int) {
 
 func (p *Partida) resolverCasilla(j int) {
 	casilla := p.Jugadores[j].Posicion
-	switch Tablero[casilla].Tipo {
+	switch p.Tablero.Casillas[casilla].Tipo {
 	case TipoCalle, TipoEstacion:
 		p.caerEnPropiedad(j, casilla)
 	case TipoSorpresa:

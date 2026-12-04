@@ -46,7 +46,7 @@ func TestNoComprar_LaCalleSigueEnElBanco(t *testing.T) {
 }
 
 func TestArriendo(t *testing.T) {
-	pv := CallesDeBarrio(PuertoViejo)
+	pv := callesLumen(puertoViejo)
 	casos := []struct {
 		nombre   string
 		preparar func(p *Partida)
@@ -113,8 +113,8 @@ func TestArriendo_AlCaer(t *testing.T) {
 
 func TestArriendo_SinFondosQuedaDeuda(t *testing.T) {
 	p, az := partidaDePrueba(t, 2)
-	dar(p, 1, CallesDeBarrio(LasColinas)...)
-	niveles(p, CallesDeBarrio(LasColinas), 5, 5, 5)
+	dar(p, 1, callesLumen(lasColinas)...)
+	niveles(p, callesLumen(lasColinas), 5, 5, 5)
 	p.Jugadores[0].Posicion = 30
 	p.Jugadores[0].Efectivo = 100
 	az.dados([2]int{1, 2})

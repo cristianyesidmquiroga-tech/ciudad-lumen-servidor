@@ -60,6 +60,7 @@ type Deuda struct {
 type Partida struct {
 	Jugadores      []*Jugador
 	Propiedades    map[int]*Propiedad
+	Tablero        *Tablero
 	Turno          int
 	Fase           Fase
 	DoblesSeguidos int
@@ -74,24 +75,25 @@ type Partida struct {
 	azar           Azar
 }
 
-func NuevaPartida(nombres []string, azar Azar) (*Partida, error) {
+func NuevaPartida(t *Tablero, nombres []string, azar Azar) (*Partida, error) {
 	if len(nombres) < MinJugadores || len(nombres) > MaxJugadores {
 		return nil, ErrJugadores
 	}
 	p := &Partida{
+		Tablero:        t,
 		Propiedades:    map[int]*Propiedad{},
-		CasasBanco:     CasasIniciales,
-		EdificiosBanco: EdificiosIniciales,
-		Sorpresa:       nuevoMazo(MazoSorpresa, azar),
-		CajaVecinal:    nuevoMazo(MazoCajaVecinal, azar),
+		CasasBanco:     t.CasasBanco,
+		EdificiosBanco: t.EdificiosBanco,
+		Sorpresa:       nuevoMazo(t.Cartas, MazoSorpresa, azar),
+		CajaVecinal:    nuevoMazo(t.Cartas, MazoCajaVecinal, azar),
 		azar:           azar,
 	}
 	for _, n := range nombres {
 		p.Jugadores = append(p.Jugadores, &Jugador{Nombre: n, Efectivo: EfectivoInicial})
 	}
 	barajar(azar, p.Jugadores)
-	for i := range Tablero {
-		if Comprable(i) {
+	for i := range t.Casillas {
+		if t.Comprable(i) {
 			p.Propiedades[i] = &Propiedad{Dueno: Banco}
 		}
 	}
@@ -146,7 +148,7 @@ func (p *Partida) Patrimonio(j int) int {
 		if pr.Dueno != j {
 			continue
 		}
-		c := Tablero[i]
+		c := p.Tablero.Casillas[i]
 		if pr.Hipotecada {
 			total += c.Precio / 2
 		} else {

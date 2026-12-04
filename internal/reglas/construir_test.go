@@ -3,7 +3,7 @@ package reglas
 import "testing"
 
 func TestConstruir_Errores(t *testing.T) {
-	pv := CallesDeBarrio(PuertoViejo)
+	pv := callesLumen(puertoViejo)
 	completo := func(p *Partida) { dar(p, 0, pv...) }
 	casos := []struct {
 		nombre   string
@@ -40,7 +40,7 @@ func TestConstruir_Errores(t *testing.T) {
 func TestConstruir_Casa(t *testing.T) {
 	for _, fase := range []Fase{FaseTirar, FaseFinal} {
 		p, _ := partidaDePrueba(t, 2)
-		pv := CallesDeBarrio(PuertoViejo)
+		pv := callesLumen(puertoViejo)
 		dar(p, 0, pv...)
 		p.Fase = fase
 		if err := p.Construir(0, 4); err != nil {
@@ -54,7 +54,7 @@ func TestConstruir_Casa(t *testing.T) {
 
 func TestConstruir_ParejoHastaCuatro(t *testing.T) {
 	p, _ := partidaDePrueba(t, 2)
-	pv := CallesDeBarrio(PuertoViejo)
+	pv := callesLumen(puertoViejo)
 	dar(p, 0, pv...)
 	for ronda := 1; ronda <= MaxCasasPorCalle; ronda++ {
 		if err := p.Construir(0, pv[0]); err != nil {
@@ -74,7 +74,7 @@ func TestConstruir_ParejoHastaCuatro(t *testing.T) {
 
 func TestConstruir_Edificio(t *testing.T) {
 	p, _ := partidaDePrueba(t, 2)
-	pv := CallesDeBarrio(PuertoViejo)
+	pv := callesLumen(puertoViejo)
 	dar(p, 0, pv...)
 	niveles(p, pv, 4, 4, 4)
 	p.CasasBanco = 24

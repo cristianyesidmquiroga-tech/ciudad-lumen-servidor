@@ -21,7 +21,7 @@ func (p *Partida) Construir(j, casilla int) error {
 	if err := p.validarConstruccion(j, casilla); err != nil {
 		return err
 	}
-	c := Tablero[casilla]
+	c := p.Tablero.Casillas[casilla]
 	pr := p.Propiedades[casilla]
 	if pr.Nivel == MaxCasasPorCalle {
 		p.EdificiosBanco--
@@ -36,16 +36,16 @@ func (p *Partida) Construir(j, casilla int) error {
 }
 
 func (p *Partida) validarConstruccion(j, casilla int) error {
-	if casilla < 0 || casilla >= NumCasillas || Tablero[casilla].Tipo != TipoCalle {
+	if casilla < 0 || casilla >= p.Tablero.NumCasillas() || p.Tablero.Casillas[casilla].Tipo != TipoCalle {
 		return ErrNoEsCalle
 	}
-	c := Tablero[casilla]
+	c := p.Tablero.Casillas[casilla]
 	pr := p.Propiedades[casilla]
 	if pr.Dueno != j {
 		return ErrNoEsDueno
 	}
 	minimo := NivelEdificio
-	for _, i := range CallesDeBarrio(c.Barrio) {
+	for _, i := range p.Tablero.CallesDeBarrio(c.Barrio) {
 		otra := p.Propiedades[i]
 		if otra.Dueno != j {
 			return ErrBarrioIncompleto

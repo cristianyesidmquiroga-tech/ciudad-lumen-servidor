@@ -12,7 +12,7 @@ func TestNuevaPartida_CantidadDeJugadores(t *testing.T) {
 	}{{0, ErrJugadores}, {1, ErrJugadores}, {2, nil}, {4, nil}, {6, nil}, {7, ErrJugadores}}
 	for _, tc := range casos {
 		nombres := make([]string, tc.n)
-		_, err := NuevaPartida(nombres, &azarFijo{})
+		_, err := NuevaPartida(TableroLumen(), nombres, &azarFijo{})
 		if err != tc.err {
 			t.Errorf("%d jugadores: error %v; quería %v", tc.n, err, tc.err)
 		}
@@ -22,7 +22,7 @@ func TestNuevaPartida_CantidadDeJugadores(t *testing.T) {
 func TestNuevaPartida_Preparacion(t *testing.T) {
 	p, _ := partidaDePrueba(t, 4)
 	for _, j := range p.Jugadores {
-		if j.Efectivo != 2000 || j.Posicion != CasillaSalida || j.EnComisaria {
+		if j.Efectivo != 2000 || j.Posicion != 0 || j.EnComisaria {
 			t.Errorf("%s arranca con %+v", j.Nombre, *j)
 		}
 	}
@@ -43,7 +43,7 @@ func TestNuevaPartida_Preparacion(t *testing.T) {
 }
 
 func TestNuevaPartida_SorteaElOrden(t *testing.T) {
-	p, err := NuevaPartida([]string{"Ana", "Beto", "Caro"}, &azarFijo{valores: []int{0, 0}})
+	p, err := NuevaPartida(TableroLumen(), []string{"Ana", "Beto", "Caro"}, &azarFijo{valores: []int{0, 0}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +112,7 @@ func TestPredialYCobroDeSalida(t *testing.T) {
 	for _, tc := range casos {
 		t.Run(tc.nombre, func(t *testing.T) {
 			p, _ := partidaDePrueba(t, 2)
-			calles := CallesDeBarrio(LasColinas)
+			calles := callesLumen(lasColinas)
 			dar(p, 0, calles...)
 			niveles(p, calles, tc.niveles...)
 			if p.Predial(0) != tc.predial || p.CobroSalida(0) != tc.cobro {
@@ -124,8 +124,8 @@ func TestPredialYCobroDeSalida(t *testing.T) {
 
 func TestCobroDeSalida_NuncaNegativo(t *testing.T) {
 	p, _ := partidaDePrueba(t, 2)
-	for _, b := range []Barrio{LasColinas, CentroFinanciero} {
-		calles := CallesDeBarrio(b)
+	for _, b := range []Barrio{lasColinas, centroFinanciero} {
+		calles := callesLumen(b)
 		dar(p, 0, calles...)
 		niveles(p, calles, 5, 5, 5)
 	}

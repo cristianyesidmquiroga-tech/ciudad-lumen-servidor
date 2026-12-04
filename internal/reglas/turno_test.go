@@ -38,7 +38,7 @@ func TestTirar_Movimiento(t *testing.T) {
 
 func TestTirar_SalidaConPredial(t *testing.T) {
 	p, az := partidaDePrueba(t, 2)
-	calles := CallesDeBarrio(PuertoViejo)
+	calles := callesLumen(puertoViejo)
 	dar(p, 0, calles...)
 	niveles(p, calles, 5, 4, 4)
 	p.Jugadores[0].Posicion = 33
@@ -106,7 +106,7 @@ func TestTirar_TresDoblesVaALaComisaria(t *testing.T) {
 		t.Fatal(err)
 	}
 	j := p.Jugadores[0]
-	if !j.EnComisaria || j.Posicion != CasillaComisaria || p.Fase != FaseFinal || j.Efectivo != 2000 {
+	if !j.EnComisaria || j.Posicion != TableroLumen().Comisaria || p.Fase != FaseFinal || j.Efectivo != 2000 {
 		t.Fatalf("comisaría %v posición %d fase %d efectivo %d", j.EnComisaria, j.Posicion, p.Fase, j.Efectivo)
 	}
 }
@@ -119,7 +119,7 @@ func TestTirar_CasillaALaComisaria(t *testing.T) {
 		t.Fatal(err)
 	}
 	j := p.Jugadores[0]
-	if !j.EnComisaria || j.Posicion != CasillaComisaria || p.Fase != FaseFinal || p.OtraTirada {
+	if !j.EnComisaria || j.Posicion != TableroLumen().Comisaria || p.Fase != FaseFinal || p.OtraTirada {
 		t.Fatalf("comisaría %v posición %d fase %d otra tirada %v", j.EnComisaria, j.Posicion, p.Fase, p.OtraTirada)
 	}
 }
