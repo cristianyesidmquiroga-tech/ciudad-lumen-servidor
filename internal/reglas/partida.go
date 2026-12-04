@@ -84,7 +84,7 @@ type Partida struct {
 	Tablero        *Tablero
 	Turno          int
 	Fase           Fase
-	ParesSeguidos int
+	ParesSeguidos  int
 	OtraTirada     bool
 	Pendiente      int
 	Subasta        *Subasta
