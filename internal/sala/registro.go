@@ -21,6 +21,8 @@ type Opciones struct {
 	Azar          reglas.Azar
 	AzarMaquina   reglas.Azar
 	Tablero       *reglas.Tablero
+	MaxSalas      int
+	Inactividad   time.Duration
 }
 
 // OpcionesLocales son las del juego real: dados con crypto/rand y una pausa para ver a las máquinas.
@@ -31,6 +33,8 @@ func OpcionesLocales() Opciones {
 		Azar:          reglas.AzarSeguro{},
 		AzarMaquina:   reglas.AzarSeguro{},
 		Tablero:       reglas.TableroLumen(),
+		MaxSalas:      200,
+		Inactividad:   30 * time.Minute,
 	}
 }
 
@@ -51,6 +55,10 @@ func (r *Registro) Crear(nombre string, c *Cliente) (*Sala, error) {
 		return nil, ErrNombre
 	}
 	r.mu.Lock()
+	if r.op.MaxSalas > 0 && len(r.salas) >= r.op.MaxSalas {
+		r.mu.Unlock()
+		return nil, ErrServidorLleno
+	}
 	codigo := nuevoCodigo()
 	for r.salas[codigo] != nil {
 		codigo = nuevoCodigo()

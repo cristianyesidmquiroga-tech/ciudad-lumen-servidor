@@ -6,6 +6,7 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 
 - Probar todo: `go vet ./... && go test -count=1 ./...` (obligatorio antes de cada commit; en el CI corre además `-race` y govulncheck)
 - Prender el servidor para jugar en local: `go run ./cmd/api` (escucha solo en `ws://127.0.0.1:8080/ws`; se apaga con Ctrl+C)
+- Imagen: `docker build -f docker/Dockerfile -t ciudad-lumen-servidor .`; despliegue en Coolify en `docs/DESPLIEGUE.md`
 - Entregar: `node "D:/NITRO 5/Skills/git/entregar.js" "tipo: descripcion" --probar "go test -count=1 ./..."`
 
 ## Reglas
@@ -46,7 +47,9 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 - `internal/maquina/`: jugador máquina (Fácil, Normal, Difícil) que solo usa las acciones públicas de `reglas` y ve lo mismo que un jugador; `Mesa` arma mesas mixtas de 1 a 5 personas con máquinas.
 - `internal/sala/`: salas en memoria. Cada sala vive en su propia goroutine y todo cambio pasa por ella; arma la sala de espera, la partida, las fotos con `acciones_posibles` (probadas sobre una copia de la partida) y los turnos de las máquinas.
 - `internal/api/`: WebSocket en `/ws` con `coder/websocket`: sobre, `hola`, origen, límites de tamaño, ritmo y errores. El puesto sale de la conexión.
-- `cmd/api/main.go`: arranque en `127.0.0.1:8080` y apagado ordenado.
+- `cmd/api/main.go`: arranque (por defecto en `127.0.0.1:8080`), `-salud` para el HEALTHCHECK y apagado ordenado.
+- `internal/config/`: `DIRECCION`, `ORIGENES` y `PROXY_CONFIABLE`, documentadas en `docker/.env.example`; un valor que no sirve frena el arranque.
+- `docker/`: `Dockerfile` multi-etapa (distroless, sin root, base con digest) y su `.dockerignore`.
 - `docs/`: `protocolo.md` (contrato con el cliente; cambia en el mismo PR que el código) y `learnings.md` con errores ya vividos.
 - `.github/`: workflows (`pruebas.yml`, `codeql.yml`, `calidad.yml`), Dependabot y plantilla de PR.
-- Cuando llegue la base de datos: `internal/{config,db}` y `docker/` según la skill `estructura-go`.
+- Cuando llegue la base de datos: `internal/db` según la skill `estructura-go`.

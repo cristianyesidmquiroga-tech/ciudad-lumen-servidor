@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"log/slog"
 	"net"
 	"net/http"
@@ -12,20 +13,30 @@ import (
 	"time"
 
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/api"
+	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/config"
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/sala"
 )
 
-// direccion es solo de este PC: el wifi de la casa está como red pública.
-const direccion = "127.0.0.1:8080"
+const conexionesPorIP = 12
 
 func main() {
+	revisarSalud := flag.Bool("salud", false, "revisa /salud del servidor de este contenedor y sale (para HEALTHCHECK)")
+	flag.Parse()
+	cfg, err := config.Cargar(os.Getenv)
+	if err != nil {
+		slog.Error("no se pudo arrancar", "error", err)
+		os.Exit(1)
+	}
+	if *revisarSalud {
+		os.Exit(salud(cfg.Direccion))
+	}
+	acceso := api.Acceso{Origenes: cfg.Origenes, ExigirOrigen: cfg.ExigirOrigen, ProxyConfiable: cfg.ProxyConfiable, ConexionesPorIP: conexionesPorIP}
 	srv := &http.Server{
-		Addr:              direccion,
-		Handler:           api.Router(sala.NuevoRegistro(sala.OpcionesLocales()), api.TiemposLocales()),
+		Handler:           api.Router(sala.NuevoRegistro(sala.OpcionesLocales()), api.TiemposLocales(), acceso),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	ln, err := net.Listen("tcp", direccion)
+	ln, err := net.Listen("tcp", cfg.Direccion)
 	if err != nil {
 		slog.Error("no se pudo abrir el puerto; ¿hay otro servidor prendido?", "error", err)
 		os.Exit(1)
@@ -36,11 +47,26 @@ func main() {
 			os.Exit(1)
 		}
 	}()
-	slog.Info("servidor listo", "url", "ws://"+direccion+"/ws")
+	slog.Info("servidor listo", "direccion", cfg.Direccion, "ruta", "/ws", "origenes", cfg.Origenes)
 	ctx, parar := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer parar()
 	<-ctx.Done()
 	apagar, cancelar := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancelar()
 	_ = srv.Shutdown(apagar)
+}
+
+// salud pregunta por /salud en el puerto propio; la imagen no trae curl ni wget.
+func salud(direccion string) int {
+	_, puerto, _ := net.SplitHostPort(direccion)
+	cliente := http.Client{Timeout: 3 * time.Second}
+	res, err := cliente.Get("http://127.0.0.1:" + puerto + "/salud")
+	if err != nil {
+		return 1
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
 }

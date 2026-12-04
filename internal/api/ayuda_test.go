@@ -12,6 +12,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/config"
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/reglas"
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/sala"
 )
@@ -20,11 +21,18 @@ type azarSemilla struct{ r *rand.Rand }
 
 func (a azarSemilla) Intn(n int) int { return a.r.IntN(n) }
 
+var accesoPrueba = Acceso{Origenes: config.OrigenesLocales, ConexionesPorIP: 12}
+
 func servidor(t *testing.T, tiempos Tiempos) (*httptest.Server, *sala.Registro) {
 	t.Helper()
+	return servidorCon(t, tiempos, accesoPrueba, 0)
+}
+
+func servidorCon(t *testing.T, tiempos Tiempos, a Acceso, maxSalas int) (*httptest.Server, *sala.Registro) {
+	t.Helper()
 	az := azarSemilla{rand.New(rand.NewPCG(11, 2026))}
-	reg := sala.NuevoRegistro(sala.Opciones{TiempoSubasta: time.Hour, Azar: az, AzarMaquina: az, Tablero: reglas.TableroLumen()})
-	srv := httptest.NewServer(Router(reg, tiempos))
+	reg := sala.NuevoRegistro(sala.Opciones{TiempoSubasta: time.Hour, Azar: az, AzarMaquina: az, Tablero: reglas.TableroLumen(), MaxSalas: maxSalas})
+	srv := httptest.NewServer(Router(reg, tiempos, a))
 	t.Cleanup(srv.Close)
 	return srv, reg
 }
