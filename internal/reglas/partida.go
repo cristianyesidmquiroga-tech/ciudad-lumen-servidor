@@ -84,7 +84,7 @@ type Partida struct {
 	Tablero        *Tablero
 	Turno          int
 	Fase           Fase
-	DoblesSeguidos int
+	ParesSeguidos  int
 	OtraTirada     bool
 	Pendiente      int
 	Subasta        *Subasta
@@ -151,7 +151,7 @@ func (p *Partida) TerminarTurno(j int) error {
 }
 
 func (p *Partida) pasarTurno() {
-	p.DoblesSeguidos = 0
+	p.ParesSeguidos = 0
 	p.OtraTirada = false
 	p.Fase = FaseTirar
 	for paso := 1; paso <= len(p.Jugadores); paso++ {

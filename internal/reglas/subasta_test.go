@@ -195,7 +195,7 @@ func TestSubasta_BloqueaLasAccionesDelTurno(t *testing.T) {
 	}
 }
 
-func TestCerrarSubasta_ConDoblesVuelveATirar(t *testing.T) {
+func TestCerrarSubasta_ConParVuelveATirar(t *testing.T) {
 	casos := []struct {
 		nombre string
 		pujas  []puja
@@ -217,7 +217,7 @@ func TestCerrarSubasta_ConDoblesVuelveATirar(t *testing.T) {
 				t.Fatal(err)
 			}
 			if p.Fase != FaseTirar {
-				t.Fatalf("tras dobles la fase es %d; quería volver a tirar", p.Fase)
+				t.Fatalf("tras un par la fase es %d; quería volver a tirar", p.Fase)
 			}
 			if err := p.Tirar(0); err != nil || p.Jugadores[0].Posicion != 7 {
 				t.Fatalf("segunda tirada: %v posición %d", err, p.Jugadores[0].Posicion)

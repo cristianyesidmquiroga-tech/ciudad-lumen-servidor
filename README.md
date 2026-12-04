@@ -27,7 +27,7 @@ El motor de reglas en `internal/reglas`, sin red ni base de datos:
 | `tablero.go`, `cargar.go` | Lee el tablero de datos (al menos 8 casillas y múltiplo de 4, para que cierre en cuadrado) y rechaza lo que el motor no sabe jugar; nada del tamaño queda fijo en el código |
 | `azar.go` | Dados y barajas con `crypto/rand`; las pruebas inyectan valores fijos |
 | `partida.go` | Jugadores (2 a 6, L 2.000 cada uno), banco según el tablero, predial, patrimonio, deudas y cambio de turno |
-| `turno.go` | Tirar, dobles, tres dobles, Salida (L 250 menos predial) y la Comisaría |
+| `turno.go` | Tirar, par, tres pares seguidos, Salida (L 250 menos predial) y la Comisaría |
 | `propiedades.go` | Comprar o abrir la subasta, y cobrar arriendo; barrio completo dobla la base y las estaciones suben de 30 a 240 |
 | `subasta.go` | Subasta obligatoria cuando el jugador no compra: pujan todos los activos de a L 10, L 50 o L 100 y solo con su efectivo; la más alta paga al banco y se queda la calle. El reloj de 8 segundos lo lleva la red |
 | `construir.go` | Casas de forma pareja, máximo 4, y edificio que devuelve las 4 casas al banco |

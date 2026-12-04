@@ -71,15 +71,15 @@ func TestTerminarTurno(t *testing.T) {
 	for _, tc := range casos {
 		t.Run(tc.nombre, func(t *testing.T) {
 			p, _ := partidaDePrueba(t, 3)
-			p.Turno, p.Fase, p.DoblesSeguidos = tc.turno, FaseFinal, 2
+			p.Turno, p.Fase, p.ParesSeguidos = tc.turno, FaseFinal, 2
 			for _, q := range tc.quebrados {
 				p.Jugadores[q].Quebrado = true
 			}
 			if err := p.TerminarTurno(tc.turno); err != nil {
 				t.Fatal(err)
 			}
-			if p.Turno != tc.quiere || p.Fase != FaseTirar || p.DoblesSeguidos != 0 {
-				t.Fatalf("turno %d fase %d dobles %d", p.Turno, p.Fase, p.DoblesSeguidos)
+			if p.Turno != tc.quiere || p.Fase != FaseTirar || p.ParesSeguidos != 0 {
+				t.Fatalf("turno %d fase %d pares %d", p.Turno, p.Fase, p.ParesSeguidos)
 			}
 		})
 	}

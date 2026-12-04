@@ -67,7 +67,7 @@ func TestTirar_EventosEnOrden(t *testing.T) {
 	}
 }
 
-func TestTirar_DoblesDanOtraTirada(t *testing.T) {
+func TestTirar_ParDaOtraTirada(t *testing.T) {
 	p, az := partidaDePrueba(t, 2)
 	az.dados([2]int{2, 2}, [2]int{1, 2})
 	if err := p.Tirar(0); err != nil {
@@ -75,7 +75,7 @@ func TestTirar_DoblesDanOtraTirada(t *testing.T) {
 	}
 	rechazarCalle(t, p, 0)
 	if p.Fase != FaseTirar {
-		t.Fatalf("tras dobles la fase es %d; quería volver a tirar", p.Fase)
+		t.Fatalf("tras un par la fase es %d; quería volver a tirar", p.Fase)
 	}
 	if err := p.Tirar(0); err != nil {
 		t.Fatal(err)
@@ -87,7 +87,7 @@ func TestTirar_DoblesDanOtraTirada(t *testing.T) {
 	esperarError(t, p.Tirar(0), ErrFaseInvalida)
 }
 
-func TestTirar_TresDoblesVaALaComisaria(t *testing.T) {
+func TestTirar_TresParesVaALaComisaria(t *testing.T) {
 	p, az := partidaDePrueba(t, 2)
 	az.dados([2]int{2, 2}, [2]int{3, 3}, [2]int{4, 4})
 	for range 2 {
@@ -139,7 +139,7 @@ func TestComisaria_TirarAdentro(t *testing.T) {
 		{"primer fallo se queda", 0, [2]int{1, 2}, 9, 2000, true, 1, FaseFinal},
 		{"segundo fallo se queda", 1, [2]int{1, 2}, 9, 2000, true, 2, FaseFinal},
 		{"tercer fallo paga y avanza", 2, [2]int{1, 3}, 13, 1950, false, 0, FaseComprar},
-		{"dobles sale sin volver a tirar", 0, [2]int{3, 3}, 15, 2000, false, 0, FaseComprar},
+		{"con par sale sin volver a tirar", 0, [2]int{3, 3}, 15, 2000, false, 0, FaseComprar},
 	}
 	for _, tc := range casos {
 		t.Run(tc.nombre, func(t *testing.T) {
