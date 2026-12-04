@@ -6,7 +6,7 @@ const (
 	MinJugadores    = 2
 	MaxJugadores    = 6
 	EfectivoInicial = 2000
-	PagoSalida      = 150
+	PagoSalida      = 250
 	PredialCasa     = 10
 	PredialEdificio = 40
 	MultaComisaria  = 50
