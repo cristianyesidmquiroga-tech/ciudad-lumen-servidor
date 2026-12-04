@@ -19,9 +19,9 @@ var (
 	reNombre = regexp.MustCompile(`^[\p{L}\p{N} ._-]+$`)
 	reEnlace = regexp.MustCompile(`(?i)(https?|www\.|\.com|\.co\b)`)
 	espacios = regexp.MustCompile(`\s+`)
-	fuertes  = []string{"hijueputa", "hijodeputa", "jueputa", "malparid", "gonorrea", "carechimba", "careverga", "comemierda", "mierda", "verga",
+	fuertes  = []string{"hijueputa", "hijodeputa", "jueputa", "malparid", "gonorrea", "carechimba", "careverga", "comemierda", "mierda", "kukux", "kuklux",
 		"pendej", "maricon", "nigger", "nigga", "faggot", "fuck", "kkk", "hitler", "violador", "pornogra"}
-	palabras = []string{"puta", "puto", "putas", "putos", "hp", "hpta", "hijue", "marica", "culo", "culon", "pene", "vagina", "chimba", "mamon",
+	palabras = []string{"puta", "puto", "putas", "putos", "verga", "vergas", "hp", "hpta", "hijue", "marica", "culo", "culon", "pene", "vagina", "chimba", "mamon",
 		"perra", "zorra", "cabron", "idiota", "estupido", "imbecil", "sudaca", "negrata", "nazi", "shit", "bitch", "dick", "pussy", "cunt", "retard",
 		"chink", "spic", "sexo", "sex", "porno", "porn", "terrorista", "coca", "perico", "bazuco", "narco", "sicario", "panocha", "teta", "tetas"}
 	sinTilde = strings.NewReplacer("á", "a", "à", "a", "ä", "a", "â", "a", "é", "e", "è", "e", "ë", "e", "ê", "e", "í", "i", "ì", "i", "ï", "i", "î", "i",
