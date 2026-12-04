@@ -15,6 +15,7 @@ var OrigenesLocales = []string{"localhost", "localhost:*", "127.0.0.1", "127.0.0
 type Config struct {
 	Direccion      string
 	Origenes       []string
+	ExigirOrigen   bool
 	ProxyConfiable bool
 }
 
@@ -34,7 +35,7 @@ func Cargar(leer func(string) string) (Config, error) {
 		if err != nil {
 			return c, err
 		}
-		c.Origenes = hosts
+		c.Origenes, c.ExigirOrigen = hosts, true
 	}
 	switch p := strings.TrimSpace(leer("PROXY_CONFIABLE")); p {
 	case "", "false":

@@ -29,7 +29,9 @@ El cliente se conecta a `wss://servidor.<dominio>/ws`.
 
 ## Límites ya activos
 
-- 12 conexiones abiertas por IP y 200 salas en total.
+- Con `ORIGENES` puesta, se rechaza toda conexión sin `Origin` o con otro origen.
+- 12 conexiones abiertas por IP (cada conexión abre como mucho una sala) y 200 salas en total.
+- Una sala en la que ninguna persona hace nada durante 30 minutos se cierra.
 - Por conexión: `hola` en 5 s, mensajes de 4 KiB, 20 por segundo y diez errores por minuto.
 
 ## Volver atrás

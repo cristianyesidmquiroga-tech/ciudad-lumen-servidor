@@ -38,23 +38,45 @@ type Sala struct {
 	ordenes   chan func()
 	fin       chan struct{}
 	cerrada   bool
+	ultima    time.Time
 	puestos   []*puesto
 	anfitrion *puesto
 	juego     *juego
 }
 
 func nuevaSala(codigo string, r *Registro) *Sala {
-	return &Sala{Codigo: codigo, reg: r, op: r.op, ordenes: make(chan func()), fin: make(chan struct{})}
+	return &Sala{Codigo: codigo, reg: r, op: r.op, ordenes: make(chan func()), fin: make(chan struct{}), ultima: time.Now()}
 }
 
+// correr atiende las órdenes y cierra la sala si ninguna persona hace nada durante Inactividad.
 func (s *Sala) correr() {
-	for f := range s.ordenes {
-		s.paso(f)
-		if s.cerrada {
-			close(s.fin)
-			return
+	var revisar <-chan time.Time
+	if s.op.Inactividad > 0 {
+		t := time.NewTicker(min(time.Minute, s.op.Inactividad/2))
+		defer t.Stop()
+		revisar = t.C
+	}
+	for !s.cerrada {
+		select {
+		case f := <-s.ordenes:
+			s.paso(f)
+		case <-revisar:
+			if time.Since(s.ultima) > s.op.Inactividad {
+				s.cerrarInactiva()
+			}
 		}
 	}
+	close(s.fin)
+}
+
+func (s *Sala) cerrarInactiva() {
+	for _, pu := range s.puestos {
+		if pu.cliente != nil {
+			pu.cliente.Enviar(Mensaje{T: "error", D: map[string]string{"codigo": ErrInactiva.Codigo, "texto": ErrInactiva.Texto}})
+			pu.cliente.cerrar()
+		}
+	}
+	s.cerrar()
 }
 
 // paso corre una orden; si algo entra en pánico, se cierra solo esta sala y el servidor sigue.
@@ -72,7 +94,7 @@ func (s *Sala) paso(f func()) {
 func (s *Sala) hacer(f func() error) error {
 	res := make(chan error, 1)
 	select {
-	case s.ordenes <- func() { res <- f() }:
+	case s.ordenes <- func() { s.ultima = time.Now(); res <- f() }:
 	case <-s.fin:
 		return ErrSalaNoExiste
 	}

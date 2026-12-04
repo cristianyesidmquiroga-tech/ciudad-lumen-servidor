@@ -30,7 +30,7 @@ func main() {
 	if *revisarSalud {
 		os.Exit(salud(cfg.Direccion))
 	}
-	acceso := api.Acceso{Origenes: cfg.Origenes, ProxyConfiable: cfg.ProxyConfiable, ConexionesPorIP: conexionesPorIP}
+	acceso := api.Acceso{Origenes: cfg.Origenes, ExigirOrigen: cfg.ExigirOrigen, ProxyConfiable: cfg.ProxyConfiable, ConexionesPorIP: conexionesPorIP}
 	srv := &http.Server{
 		Handler:           api.Router(sala.NuevoRegistro(sala.OpcionesLocales()), api.TiemposLocales(), acceso),
 		ReadHeaderTimeout: 5 * time.Second,

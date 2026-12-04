@@ -22,6 +22,7 @@ type Opciones struct {
 	AzarMaquina   reglas.Azar
 	Tablero       *reglas.Tablero
 	MaxSalas      int
+	Inactividad   time.Duration
 }
 
 // OpcionesLocales son las del juego real: dados con crypto/rand y una pausa para ver a las máquinas.
@@ -33,6 +34,7 @@ func OpcionesLocales() Opciones {
 		AzarMaquina:   reglas.AzarSeguro{},
 		Tablero:       reglas.TableroLumen(),
 		MaxSalas:      200,
+		Inactividad:   30 * time.Minute,
 	}
 }
 

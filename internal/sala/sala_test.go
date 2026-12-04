@@ -3,6 +3,7 @@ package sala
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestSala_CrearDaBienvenidaYSala(t *testing.T) {
@@ -160,4 +161,22 @@ func TestSala_PanicoCierraSoloEsaSala(t *testing.T) {
 	}
 	esError(t, s.AgregarMaquina(ana.Cliente, "facil"), ErrSalaNoExiste)
 	ok(t, otra.hacer(func() error { return nil }))
+}
+
+func TestSala_InactivaSeCierra(t *testing.T) {
+	op := opcionesPrueba(1)
+	op.Inactividad = 40 * time.Millisecond
+	r := NuevoRegistro(op)
+	_, ana := crearSala(t, r, "Ana")
+	m := ana.esperar(t, "error", nil)
+	if m.D.(map[string]string)["codigo"] != "sala_cerrada" {
+		t.Fatalf("mensaje %+v", m)
+	}
+	for range 100 {
+		if r.Abiertas() == 0 && ana.cortada.Load() {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("la sala inactiva sigue abierta")
 }

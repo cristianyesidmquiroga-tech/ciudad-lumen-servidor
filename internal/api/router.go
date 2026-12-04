@@ -10,8 +10,10 @@ import (
 )
 
 // Acceso dice quién puede conectarse: orígenes del juego web, si hay proxy delante y cuántas conexiones por IP.
+// ExigirOrigen rechaza a quien no manda Origin; va activo cuando el servidor está publicado.
 type Acceso struct {
 	Origenes        []string
+	ExigirOrigen    bool
 	ProxyConfiable  bool
 	ConexionesPorIP int
 }

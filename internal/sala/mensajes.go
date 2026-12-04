@@ -30,6 +30,7 @@ var (
 	ErrSinFondos      = &Error{"sin_fondos", "No te alcanza el efectivo."}
 	ErrRetirado       = &Error{"accion_invalida", "Ya te retiraste de esta subasta."}
 	ErrServidorLleno  = &Error{"servidor_lleno", "Hay demasiadas salas abiertas; prueba en un rato."}
+	ErrInactiva       = &Error{"sala_cerrada", "La sala se cerró porque nadie jugó en 30 minutos."}
 )
 
 // Cliente es una conexión de una persona; la sala le escribe sin bloquearse.

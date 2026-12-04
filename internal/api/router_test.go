@@ -22,11 +22,11 @@ func TestRouter_Salud(t *testing.T) {
 }
 
 func TestRouter_OrigenesDeProduccion(t *testing.T) {
-	srv, _ := servidorCon(t, tiemposPrueba, Acceso{Origenes: []string{"juego.dominio.co"}, ConexionesPorIP: 12}, 0)
+	srv, _ := servidorCon(t, tiemposPrueba, Acceso{Origenes: []string{"juego.dominio.co"}, ExigirOrigen: true, ConexionesPorIP: 12}, 0)
 	if _, err := conectar(t, srv, "https://juego.dominio.co"); err != nil {
 		t.Fatalf("rechazó el dominio del juego: %v", err)
 	}
-	for _, malo := range []string{"http://localhost:5173", "https://juego.dominio.co.otro.com"} {
+	for _, malo := range []string{"", "http://localhost:5173", "https://juego.dominio.co.otro.com"} {
 		if _, err := conectar(t, srv, malo); err == nil {
 			t.Fatalf("aceptó %s", malo)
 		}

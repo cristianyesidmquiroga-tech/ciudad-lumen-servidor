@@ -5,7 +5,7 @@ Contrato entre el servidor y el cliente Godot. Se basa en la sección 4 de `mult
 ## Transporte
 
 - En local, `ws://127.0.0.1:8080/ws`; el servidor solo escucha en `127.0.0.1`. Publicado, `wss://<dominio del servidor>/ws` detrás del proxy (ver `docs/DESPLIEGUE.md`).
-- Origen permitido: en local, `localhost` y `127.0.0.1` en cualquier puerto; publicado, solo los de la variable `ORIGENES`. Un cliente que no manda `Origin` (juego de escritorio) se acepta.
+- Origen permitido: en local, `localhost` y `127.0.0.1` en cualquier puerto; publicado, solo los de la variable `ORIGENES`. En local, un cliente que no manda `Origin` (juego de escritorio) se acepta; publicado, se rechaza con HTTP 403.
 - 12 conexiones abiertas por IP y 200 salas en total; al pasar, la conexión se rechaza con HTTP 429 o `crear_sala` responde `servidor_lleno`.
 - Un mensaje de texto JSON por cuadro, en UTF-8, de 4 KiB como máximo; si pasa, se cierra la conexión.
 - 20 mensajes por segundo con ráfaga de 40. Diez errores en un minuto cierran la conexión.
@@ -211,6 +211,7 @@ Para los sonidos por casilla, el tipo de la casilla de `movimiento` sale de `cas
 | `sin_fondos` | No le alcanza. |
 | `demasiados_pedidos` | Más de 20 por segundo. |
 | `servidor_lleno` | Ya hay 200 salas abiertas. |
+| `sala_cerrada` | Nadie hizo nada en 30 minutos; la sala se cierra y se corta la conexión. Llega sin `n`. |
 
 El `texto` va en palabras del jugador.
 

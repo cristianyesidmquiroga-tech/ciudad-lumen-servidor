@@ -14,7 +14,7 @@ func TestCargar_PorDefectoEsLocal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Direccion != "127.0.0.1:8080" || !slices.Equal(c.Origenes, OrigenesLocales) || c.ProxyConfiable {
+	if c.Direccion != "127.0.0.1:8080" || !slices.Equal(c.Origenes, OrigenesLocales) || c.ProxyConfiable || c.ExigirOrigen {
 		t.Fatalf("%+v", c)
 	}
 }
@@ -28,7 +28,7 @@ func TestCargar_Produccion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Direccion != "0.0.0.0:8080" || !slices.Equal(c.Origenes, []string{"juego.dominio.co", "otro.dominio.co:8443"}) || !c.ProxyConfiable {
+	if c.Direccion != "0.0.0.0:8080" || !slices.Equal(c.Origenes, []string{"juego.dominio.co", "otro.dominio.co:8443"}) || !c.ProxyConfiable || !c.ExigirOrigen {
 		t.Fatalf("%+v", c)
 	}
 }

@@ -60,6 +60,10 @@ type conexion struct {
 }
 
 func (m *manejador) ws(w http.ResponseWriter, r *http.Request) {
+	if m.acceso.ExigirOrigen && r.Header.Get("Origin") == "" {
+		http.Error(w, "Falta el origen de la página del juego.", http.StatusForbidden)
+		return
+	}
 	ip := m.ipDe(r)
 	if !m.entrar(ip) {
 		http.Error(w, "Hay demasiadas conexiones abiertas desde tu red.", http.StatusTooManyRequests)
