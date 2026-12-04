@@ -38,7 +38,7 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 
 ## Estructura
 
-- `internal/reglas/`: motor de reglas puro (carga del tablero, dados, turno, compra, arriendo, construcción, comisaría y cartas), con sus pruebas al lado.
+- `internal/reglas/`: motor de reglas puro (carga del tablero, dados, turno, compra, subasta, arriendo, construcción, comisaría y cartas), con sus pruebas al lado.
 - `internal/reglas/tableros/`: tableros en JSON embebidos con `go:embed`.
 - `docs/`: `learnings.md` con errores ya vividos.
 - `.github/`: workflows (`pruebas.yml`, `codeql.yml`, `calidad.yml`), Dependabot y plantilla de PR.
