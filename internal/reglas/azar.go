@@ -21,6 +21,12 @@ func (AzarSeguro) Intn(n int) int {
 	return int(v.Int64())
 }
 
+// Rescate de suerte del modo Difícil: tras dos tiradas seguidas de 5 o menos, otra baja se repite una vez.
+const (
+	SumaBaja            = 5
+	TiradasBajasRescate = 2
+)
+
 type Tirada struct {
 	A, B int
 }

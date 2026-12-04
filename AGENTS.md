@@ -28,6 +28,8 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 - El tablero es un dato (`internal/reglas/tableros/*.json`), no código: número de casillas, tipos, barrios, precios, banco y cartas salen de ahí. Nada en Go supone 36 casillas, 8 barrios ni 4 estaciones.
 - Toda regla nueva se prueba con `enCadaTablero` además del tablero de ejemplo. Un tipo de casilla sin reglas (servicios) se rechaza al cargar hasta que tenga su PR.
 - Los textos, precios y arriendos del tablero solo existen aquí; el cliente los recibe del servidor.
+- Las condiciones por jugador (`reglas.Condiciones`: efectivo inicial, pago de Salida, impuesto y rescate de dados) son el modo Difícil contra la máquina; en cero valen las del reglamento. Los dados siguen siendo `crypto/rand`; el rescate solo repite una tirada.
+- La máquina nunca lee el orden de los mazos ni el azar de la partida. Las simulaciones con semilla (`internal/maquina/simulacion_test.go`) deben correr 200 partidas sin errores del motor.
 - Nada de premios en dinero real, apuestas ni cajas de botín (Ley 643 de 2001); los lúmenes no salen de la partida.
 - Ningún nombre, texto, casilla ni arte de otro juego del género.
 
@@ -40,6 +42,7 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 
 - `internal/reglas/`: motor de reglas puro (carga del tablero, dados, turno, compra, subasta, arriendo, construcción, comisaría, cartas, deudas, hipoteca y quiebra), con sus pruebas al lado.
 - `internal/reglas/tableros/`: tableros en JSON embebidos con `go:embed`.
+- `internal/maquina/`: jugador máquina (Fácil, Normal, Difícil) que solo usa las acciones públicas de `reglas` y ve lo mismo que un jugador; `Mesa` arma mesas mixtas de 1 a 5 personas con máquinas.
 - `docs/`: `learnings.md` con errores ya vividos.
 - `.github/`: workflows (`pruebas.yml`, `codeql.yml`, `calidad.yml`), Dependabot y plantilla de PR.
 - Cuando llegue la red: `cmd/api/main.go`, `internal/{api,config,db,sala}` y `docker/` según la skill `estructura-go`.

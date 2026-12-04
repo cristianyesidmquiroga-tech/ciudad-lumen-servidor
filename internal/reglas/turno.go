@@ -14,7 +14,7 @@ func (p *Partida) Tirar(j int) error {
 	if p.tieneDeudas(j) {
 		return ErrDeudaPendiente
 	}
-	t := TirarDados(p.azar)
+	t := p.tirada(j)
 	p.evento(Evento{Tipo: EventoDados, Jugador: j, Dados: [2]int{t.A, t.B}})
 	p.Fase = FaseFinal
 	if p.Jugadores[j].EnComisaria {
@@ -34,6 +34,21 @@ func (p *Partida) Tirar(j int) error {
 	p.resolverCasilla(j)
 	p.cerrarAccion()
 	return nil
+}
+
+// tirada usa dados justos; solo el jugador con Rescate repite una tirada baja después de dos seguidas.
+func (p *Partida) tirada(j int) Tirada {
+	jug := p.Jugadores[j]
+	t := TirarDados(p.azar)
+	if jug.Condiciones.Rescate && jug.TiradasBajas >= TiradasBajasRescate && t.Suma() <= SumaBaja {
+		t = TirarDados(p.azar)
+	}
+	if t.Suma() <= SumaBaja {
+		jug.TiradasBajas++
+	} else {
+		jug.TiradasBajas = 0
+	}
+	return t
 }
 
 func (p *Partida) PagarFianza(j int) error {

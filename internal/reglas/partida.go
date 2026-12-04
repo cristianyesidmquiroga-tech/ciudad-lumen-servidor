@@ -22,6 +22,7 @@ var (
 	ErrFaseInvalida     = errors.New("esa acción no va en este momento del turno")
 	ErrSinFondos        = errors.New("no alcanza el efectivo")
 	ErrDeudaPendiente   = errors.New("hay deudas sin pagar")
+	ErrCondiciones      = errors.New("condiciones de jugador fuera de rango")
 )
 
 type Fase int
@@ -34,8 +35,26 @@ const (
 	FaseSubasta
 )
 
+// Condiciones cambia las reglas de un solo jugador (modo Difícil contra la máquina); en cero valen las del reglamento.
+type Condiciones struct {
+	EfectivoInicial int
+	PagoSalida      int
+	Impuesto        int
+	Rescate         bool
+}
+
+// Asiento es quien se sienta a jugar: persona o máquina, con sus condiciones.
+type Asiento struct {
+	Nombre      string
+	Maquina     bool
+	Condiciones Condiciones
+}
+
 type Jugador struct {
 	Nombre            string
+	Maquina           bool
+	Condiciones       Condiciones
+	TiradasBajas      int
 	Efectivo          int
 	Posicion          int
 	EnComisaria       bool
@@ -56,6 +75,7 @@ type Deuda struct {
 	Deudor   int
 	Acreedor int
 	Monto    int
+	Arriendo bool
 }
 
 type Partida struct {
@@ -78,8 +98,21 @@ type Partida struct {
 }
 
 func NuevaPartida(t *Tablero, nombres []string, azar Azar) (*Partida, error) {
-	if len(nombres) < MinJugadores || len(nombres) > MaxJugadores {
+	asientos := make([]Asiento, len(nombres))
+	for i, n := range nombres {
+		asientos[i] = Asiento{Nombre: n}
+	}
+	return NuevaPartidaConAsientos(t, asientos, azar)
+}
+
+func NuevaPartidaConAsientos(t *Tablero, asientos []Asiento, azar Azar) (*Partida, error) {
+	if len(asientos) < MinJugadores || len(asientos) > MaxJugadores {
 		return nil, ErrJugadores
+	}
+	for _, a := range asientos {
+		if c := a.Condiciones; c.EfectivoInicial < 0 || c.PagoSalida < 0 || c.Impuesto < 0 || c.Impuesto > 100 {
+			return nil, ErrCondiciones
+		}
 	}
 	p := &Partida{
 		Tablero:        t,
@@ -90,8 +123,12 @@ func NuevaPartida(t *Tablero, nombres []string, azar Azar) (*Partida, error) {
 		CajaVecinal:    nuevoMazo(t.Cartas, MazoCajaVecinal, azar),
 		azar:           azar,
 	}
-	for _, n := range nombres {
-		p.Jugadores = append(p.Jugadores, &Jugador{Nombre: n, Efectivo: EfectivoInicial})
+	for _, a := range asientos {
+		efectivo := a.Condiciones.EfectivoInicial
+		if efectivo == 0 {
+			efectivo = EfectivoInicial
+		}
+		p.Jugadores = append(p.Jugadores, &Jugador{Nombre: a.Nombre, Maquina: a.Maquina, Condiciones: a.Condiciones, Efectivo: efectivo})
 	}
 	barajar(azar, p.Jugadores)
 	for i := range t.Casillas {
@@ -142,8 +179,15 @@ func (p *Partida) Predial(j int) int {
 	return total
 }
 
+// CobroSalida es el pago de la vuelta menos el predial y, si el jugador lo tiene, el impuesto.
 func (p *Partida) CobroSalida(j int) int {
-	return max(0, PagoSalida-p.Predial(j))
+	c := p.Jugadores[j].Condiciones
+	pago := PagoSalida
+	if c.PagoSalida > 0 {
+		pago = c.PagoSalida
+	}
+	neto := max(0, pago-p.Predial(j))
+	return neto - neto*c.Impuesto/100
 }
 
 // Patrimonio sigue la regla 1.18: las construcciones valen lo que se pagó por ellas.
@@ -180,19 +224,29 @@ func (p *Partida) validarTurno(j int, fases ...Fase) error {
 	return ErrFaseInvalida
 }
 
-// pagar cobra si alcanza; si no, deja la deuda anotada para que el jugador junte la plata.
 func (p *Partida) pagar(deudor, acreedor, monto int) {
-	jug := p.Jugadores[deudor]
-	if jug.Efectivo < monto {
-		p.Deudas = append(p.Deudas, Deuda{Deudor: deudor, Acreedor: acreedor, Monto: monto})
-		p.evento(Evento{Tipo: EventoDeuda, Jugador: deudor, Monto: monto})
+	p.saldar(Deuda{Deudor: deudor, Acreedor: acreedor, Monto: monto})
+}
+
+// saldar cobra si alcanza; si no, deja la deuda anotada para que el jugador junte la plata.
+// Un arriendo le llega al dueño menos su impuesto, si lo tiene.
+func (p *Partida) saldar(d Deuda) {
+	jug := p.Jugadores[d.Deudor]
+	if jug.Efectivo < d.Monto {
+		p.Deudas = append(p.Deudas, d)
+		p.evento(Evento{Tipo: EventoDeuda, Jugador: d.Deudor, Monto: d.Monto})
 		return
 	}
-	jug.Efectivo -= monto
-	if acreedor != Banco {
-		p.Jugadores[acreedor].Efectivo += monto
+	jug.Efectivo -= d.Monto
+	if d.Acreedor != Banco {
+		acreedor := p.Jugadores[d.Acreedor]
+		recibe := d.Monto
+		if d.Arriendo {
+			recibe -= d.Monto * acreedor.Condiciones.Impuesto / 100
+		}
+		acreedor.Efectivo += recibe
 	}
-	p.evento(Evento{Tipo: EventoPago, Jugador: deudor, Monto: monto})
+	p.evento(Evento{Tipo: EventoPago, Jugador: d.Deudor, Monto: d.Monto})
 }
 
 func (p *Partida) cobrarAlBanco(j, monto int) {

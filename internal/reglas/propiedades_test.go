@@ -127,7 +127,7 @@ func TestArriendo_SinFondosQuedaDeuda(t *testing.T) {
 	p.Jugadores[0].Efectivo = 100
 	az.dados([2]int{1, 2})
 	_ = p.Tirar(0) // cae en 33, Mirador Alto con edificio
-	if p.Jugadores[0].Efectivo != 100 || len(p.Deudas) != 1 || p.Deudas[0] != (Deuda{Deudor: 0, Acreedor: 1, Monto: 1700}) {
+	if p.Jugadores[0].Efectivo != 100 || len(p.Deudas) != 1 || p.Deudas[0] != (Deuda{Deudor: 0, Acreedor: 1, Monto: 1700, Arriendo: true}) {
 		t.Fatalf("efectivo %d deudas %v", p.Jugadores[0].Efectivo, p.Deudas)
 	}
 	esperarError(t, p.TerminarTurno(0), ErrDeudaPendiente)
