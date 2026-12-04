@@ -46,9 +46,10 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 - `internal/reglas/tableros/`: tableros en JSON embebidos con `go:embed`.
 - `internal/maquina/`: jugador máquina (Fácil, Normal, Difícil) que solo usa las acciones públicas de `reglas` y ve lo mismo que un jugador; `Mesa` arma mesas mixtas de 1 a 5 personas con máquinas.
 - `internal/sala/`: salas en memoria. Cada sala vive en su propia goroutine y todo cambio pasa por ella; arma la sala de espera, la partida, las fotos con `acciones_posibles` (probadas sobre una copia de la partida) y los turnos de las máquinas.
+- `internal/sala/nombres.go`: regla de nombres y listas cerradas de personajes, fichas y colores, iguales a las de `JUEGO 2D/diseno`; si el diseño cambia una lista, se cambia aquí en el mismo PR.
 - `internal/api/`: WebSocket en `/ws` con `coder/websocket`: sobre, `hola`, origen, límites de tamaño, ritmo y errores. El puesto sale de la conexión.
 - `cmd/api/main.go`: arranque (por defecto en `127.0.0.1:8080`), `-salud` para el HEALTHCHECK y apagado ordenado.
-- `internal/config/`: `DIRECCION`, `ORIGENES` y `PROXY_CONFIABLE`, documentadas en `docker/.env.example`; un valor que no sirve frena el arranque.
+- `internal/config/`: `DIRECCION`, `ORIGENES` y `PROXY_CONFIABLE`, y solo en desarrollo `SEMILLA_DESARROLLO` y `REGISTRO_EVENTOS`, documentadas en `docker/.env.example`; un valor que no sirve frena el arranque.
 - `docker/`: `Dockerfile` multi-etapa (distroless, sin root, base con digest) y su `.dockerignore`.
 - `docs/`: `protocolo.md` (contrato con el cliente; cambia en el mismo PR que el código) y `learnings.md` con errores ya vividos.
 - `.github/`: workflows (`pruebas.yml`, `codeql.yml`, `calidad.yml`), Dependabot y plantilla de PR.
