@@ -31,6 +31,11 @@ func (n Nivel) Ventajas() []string {
 	}
 }
 
+// NombreMaquina es el nombre de la máquina i (desde 0) de una mesa.
+func NombreMaquina(i int, n Nivel) string {
+	return fmt.Sprintf("Máquina %d (%s)", i+1, n)
+}
+
 // Mesa arma los asientos de personas y máquinas; con alguna máquina difícil, las personas juegan con CondicionesDificil.
 // Devuelve el nivel de cada máquina por nombre, porque el motor baraja el orden de los asientos.
 func Mesa(personas []string, maquinas []Nivel) ([]reglas.Asiento, map[string]Nivel, error) {
@@ -57,7 +62,7 @@ func Mesa(personas []string, maquinas []Nivel) ([]reglas.Asiento, map[string]Niv
 	}
 	niveles := map[string]Nivel{}
 	for i, n := range maquinas {
-		nombre := fmt.Sprintf("Máquina %d (%s)", i+1, n)
+		nombre := NombreMaquina(i, n)
 		if vistos[nombre] {
 			return nil, nil, ErrMesa
 		}
