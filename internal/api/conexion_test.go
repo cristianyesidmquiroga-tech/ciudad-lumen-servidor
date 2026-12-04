@@ -24,6 +24,17 @@ func TestConexion_PrimeroHola(t *testing.T) {
 	c.esperar("bienvenida", nil)
 }
 
+func TestConexion_AceptaVersionUno(t *testing.T) {
+	srv, _ := servidor(t, tiemposPrueba)
+	c := conectado(t, srv)
+	c.mandar("hola", map[string]int{"version": 1})
+	c.mandar("crear_sala", map[string]string{"nombre": "Ana"})
+	c.esperar("bienvenida", nil)
+	if got := c.error(c.mandar("hola", map[string]int{"version": 0})); got != "version_vieja" {
+		t.Fatalf("código %s", got)
+	}
+}
+
 func TestConexion_SinHolaSeCierra(t *testing.T) {
 	srv, _ := servidor(t, Tiempos{Hola: 50 * time.Millisecond, Latido: time.Hour, PorSegundo: 20, Rafaga: 40})
 	if c := conectado(t, srv); !c.cerrada() {
