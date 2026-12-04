@@ -145,7 +145,7 @@ func (p *Partida) PagarDeudas(j int) error {
 	var quedan []Deuda
 	for _, d := range p.Deudas {
 		if d.Deudor == j {
-			p.pagar(j, d.Acreedor, d.Monto)
+			p.saldar(d)
 		} else {
 			quedan = append(quedan, d)
 		}
