@@ -17,8 +17,8 @@ func TestTirar_Movimiento(t *testing.T) {
 		{"cae en calle libre", 0, [2]int{3, 4}, 7, 2000, FaseComprar},
 		{"cae en Parque Central", 14, [2]int{1, 3}, 18, 2000, FaseFinal},
 		{"visita la Comisaría", 5, [2]int{1, 3}, 9, 2000, FaseFinal},
-		{"cae justo en Salida", 33, [2]int{1, 2}, 0, 2150, FaseFinal},
-		{"pasa por Salida", 32, [2]int{2, 3}, 1, 2150, FaseComprar},
+		{"cae justo en Salida", 33, [2]int{1, 2}, 0, 2250, FaseFinal},
+		{"pasa por Salida", 32, [2]int{2, 3}, 1, 2250, FaseComprar},
 	}
 	for _, tc := range casos {
 		t.Run(tc.nombre, func(t *testing.T) {
@@ -46,8 +46,8 @@ func TestTirar_SalidaConPredial(t *testing.T) {
 	if err := p.Tirar(0); err != nil {
 		t.Fatal(err)
 	}
-	if got := p.Jugadores[0].Efectivo; got != 2000+150-120 {
-		t.Fatalf("efectivo = %d; quería cobrar 150 menos 120 de predial", got)
+	if got := p.Jugadores[0].Efectivo; got != 2000+250-120 {
+		t.Fatalf("efectivo = %d; quería cobrar 250 menos 120 de predial", got)
 	}
 }
 

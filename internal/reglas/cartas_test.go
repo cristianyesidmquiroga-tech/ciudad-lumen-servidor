@@ -73,9 +73,9 @@ func TestCartas_Efectos(t *testing.T) {
 		{id: 2, desde: 12, efectivo: 2000, otros: 2000, posicion: 9},
 		{id: 2, desde: 30, efectivo: 2000, otros: 2000, posicion: 9, comisaria: true},
 		{id: 3, desde: 12, efectivo: 2000, otros: 2000, posicion: 16, comprar: true},
-		{id: 3, desde: 30, efectivo: 2150, otros: 2000, posicion: 16, comprar: true},
+		{id: 3, desde: 30, efectivo: 2250, otros: 2000, posicion: 16, comprar: true},
 		{id: 4, desde: 12, efectivo: 2000, otros: 2000, posicion: 35, comprar: true},
-		{id: 5, desde: 12, efectivo: 2150, otros: 2000, posicion: 0},
+		{id: 5, desde: 12, efectivo: 2250, otros: 2000, posicion: 0},
 		{id: 6, desde: 30, efectivo: 2000, otros: 2000, posicion: 9, comisaria: true},
 		{id: 7, desde: 12, efectivo: 2050, otros: 2000, posicion: 12},
 		{id: 8, desde: 12, efectivo: 2100, otros: 2000, posicion: 12},
@@ -88,7 +88,7 @@ func TestCartas_Efectos(t *testing.T) {
 		{id: 14, desde: 12, efectivo: 1850, otros: 2000, posicion: 12},
 		{id: 14, desde: 12, preparar: otroMasRico, efectivo: 2025, otros: 3000, posicion: 12},
 		{id: 15, desde: 12, efectivo: 2000, otros: 2000, posicion: 18},
-		{id: 15, desde: 30, efectivo: 2150, otros: 2000, posicion: 18},
+		{id: 15, desde: 30, efectivo: 2250, otros: 2000, posicion: 18},
 		{id: 16, desde: 12, efectivo: 2120, otros: 2000, posicion: 12},
 		{id: 17, desde: 20, efectivo: 2100, otros: 2000, posicion: 20},
 		{id: 18, desde: 20, efectivo: 1920, otros: 2000, posicion: 20},
@@ -100,7 +100,7 @@ func TestCartas_Efectos(t *testing.T) {
 		{id: 24, desde: 20, efectivo: 2150, otros: 2000, posicion: 20},
 		{id: 24, desde: 20, preparar: otroMasPobre, efectivo: 2020, otros: 1000, posicion: 20},
 		{id: 25, desde: 2, efectivo: 2000, otros: 2000, posicion: 9, comisaria: true},
-		{id: 26, desde: 20, efectivo: 2150, otros: 2000, posicion: 0},
+		{id: 26, desde: 20, efectivo: 2250, otros: 2000, posicion: 0},
 		{id: 27, desde: 2, efectivo: 2000, otros: 2000, posicion: 2},
 		{id: 28, desde: 20, efectivo: 1925, otros: 2000, posicion: 20},
 		{id: 29, desde: 20, efectivo: 2045, otros: 2000, posicion: 20},
@@ -144,7 +144,7 @@ func TestCartas_SalidaConPredial(t *testing.T) {
 	p.Jugadores[0].Posicion = 30
 	ponerArriba(&p.Sorpresa, 15)
 	p.sacarCarta(0, &p.Sorpresa)
-	if got := p.Jugadores[0].Efectivo; got != 2000+150-60 {
+	if got := p.Jugadores[0].Efectivo; got != 2000+250-60 {
 		t.Fatalf("efectivo = %d; quería Salida menos 60 de predial", got)
 	}
 }

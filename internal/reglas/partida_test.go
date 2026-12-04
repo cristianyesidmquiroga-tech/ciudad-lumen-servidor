@@ -103,11 +103,11 @@ func TestPredialYCobroDeSalida(t *testing.T) {
 		predial int
 		cobro   int
 	}{
-		{"sin construcciones", []int{0, 0, 0}, 0, 150},
-		{"tres casas", []int{1, 1, 1}, 30, 120},
-		{"doce casas", []int{4, 4, 4}, 120, 30},
-		{"edificio y ocho casas", []int{5, 4, 4}, 120, 30},
-		{"tres edificios", []int{5, 5, 5}, 120, 30},
+		{"sin construcciones", []int{0, 0, 0}, 0, 250},
+		{"tres casas", []int{1, 1, 1}, 30, 220},
+		{"doce casas", []int{4, 4, 4}, 120, 130},
+		{"edificio y ocho casas", []int{5, 4, 4}, 120, 130},
+		{"tres edificios", []int{5, 5, 5}, 120, 130},
 	}
 	for _, tc := range casos {
 		t.Run(tc.nombre, func(t *testing.T) {
@@ -124,12 +124,12 @@ func TestPredialYCobroDeSalida(t *testing.T) {
 
 func TestCobroDeSalida_NuncaNegativo(t *testing.T) {
 	p, _ := partidaDePrueba(t, 2)
-	for _, b := range []Barrio{lasColinas, centroFinanciero} {
+	for _, b := range []Barrio{lasColinas, centroFinanciero, puertoViejo} {
 		calles := callesLumen(b)
 		dar(p, 0, calles...)
 		niveles(p, calles, 5, 5, 5)
 	}
-	if p.Predial(0) != 240 || p.CobroSalida(0) != 0 {
+	if p.Predial(0) != 360 || p.CobroSalida(0) != 0 {
 		t.Fatalf("predial %d cobro %d", p.Predial(0), p.CobroSalida(0))
 	}
 }
