@@ -4,14 +4,14 @@
 
 Authoritative server for **Ciudad Lumen**, an original property-trading board game set in a fictional city, played online with play money only (lumens, `L`). The server owns the dice, the decks, the cash and every rule; the Godot client only sends intents and shows the results.
 
-This repository currently holds the pure rules engine in `internal/reglas`. The board is data, not code: `internal/reglas/tableros/lumen.json` (36 squares, 24 streets in 8 districts, 4 stations, 32 cards) is embedded and validated on load, and the engine plays any valid board. It covers the price and rent table, cryptographically secure dice that tests can replace, movement and the Start payment (L 250 minus property tax), buying, the mandatory auction when a player does not buy (bids of L 10, L 50 or L 100, cash only, highest bid pays the bank), rent (a complete district doubles base rent), even building, buildings, the police station and the 32 cards.
+The repository holds the pure rules engine in `internal/reglas`, the computer player in `internal/maquina` and a local WebSocket server (`go run ./cmd/api`, `ws://127.0.0.1:8080/ws`, protocol in `docs/protocolo.md`) with in-memory rooms where people and computer players can play a full game. The board is data, not code: `internal/reglas/tableros/lumen.json` (36 squares, 24 streets in 8 districts, 4 stations, 32 cards) is embedded and validated on load, and the engine plays any valid board. It covers the price and rent table, cryptographically secure dice that tests can replace, movement and the Start payment (L 250 minus property tax), buying, the mandatory auction when a player does not buy (bids of L 10, L 50 or L 100, cash only, highest bid pays the bank), rent (a complete district doubles base rent), even building, buildings, the police station and the 32 cards.
 
 ```bash
 go vet ./...
 go test -count=1 ./...
 ```
 
-Requires Go 1.27.4. No network, database or third-party modules yet.
+Requires Go 1.27.4. No database yet; the only module is `github.com/coder/websocket`.
 
 </details>
 
@@ -33,6 +33,21 @@ El motor de reglas en `internal/reglas`, sin red ni base de datos:
 | `construir.go` | Casas de forma pareja, máximo 4, y edificio que devuelve las 4 casas al banco |
 | `cartas.go` | Mazos de Sorpresa y Caja Vecinal y el efecto de cada carta |
 | `eventos.go` | Lista ordenada de lo que pasó, para que el cliente lo anime |
+
+## Jugar en local
+
+```bash
+go run ./cmd/api
+```
+
+El servidor escucha solo en `ws://127.0.0.1:8080/ws` y solo acepta páginas de `localhost` o `127.0.0.1` (o el juego de escritorio, que no manda origen). Las salas viven en memoria: una persona crea la sala, agrega máquinas (fácil, normal o difícil) y empieza. El contrato con el cliente está en [`docs/protocolo.md`](docs/protocolo.md). Se apaga con Ctrl+C.
+
+| Carpeta | Qué hace |
+|---|---|
+| `internal/maquina` | Jugador máquina de tres niveles y mesas de personas con máquinas |
+| `internal/sala` | Sala de espera, partida, fotos con las acciones posibles y turnos de las máquinas |
+| `internal/api` | WebSocket: saludo, origen, límites y reparto de mensajes |
+| `cmd/api` | Arranque y apagado |
 
 ## Cómo probar
 

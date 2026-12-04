@@ -5,6 +5,7 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 ## Comandos
 
 - Probar todo: `go vet ./... && go test -count=1 ./...` (obligatorio antes de cada commit; en el CI corre además `-race` y govulncheck)
+- Prender el servidor para jugar en local: `go run ./cmd/api` (escucha solo en `ws://127.0.0.1:8080/ws`; se apaga con Ctrl+C)
 - Entregar: `node "D:/NITRO 5/Skills/git/entregar.js" "tipo: descripcion" --probar "go test -count=1 ./..."`
 
 ## Reglas
@@ -35,7 +36,7 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 
 ## Dependencias
 
-- Go 1.27.4 (`go.mod`). Siguiente PR (red y base de datos): `github.com/coder/websocket` v1.8.15 y `github.com/jackc/pgx/v5` v5.13.0. Nada de `gorilla/websocket` (GO-2026-6278 sin versión arreglada).
+- Go 1.27.4 (`go.mod`) y `github.com/coder/websocket` v1.8.15. Cuando llegue la base de datos: `github.com/jackc/pgx/v5` v5.13.0. Nada de `gorilla/websocket` (GO-2026-6278 sin versión arreglada).
 - Ninguna dependencia con vulnerabilidad conocida: govulncheck en cada PR y Dependabot semanal.
 
 ## Estructura
@@ -43,6 +44,9 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 - `internal/reglas/`: motor de reglas puro (carga del tablero, dados, turno, compra, subasta, arriendo, construcción, comisaría, cartas, deudas, hipoteca y quiebra), con sus pruebas al lado.
 - `internal/reglas/tableros/`: tableros en JSON embebidos con `go:embed`.
 - `internal/maquina/`: jugador máquina (Fácil, Normal, Difícil) que solo usa las acciones públicas de `reglas` y ve lo mismo que un jugador; `Mesa` arma mesas mixtas de 1 a 5 personas con máquinas.
-- `docs/`: `learnings.md` con errores ya vividos.
+- `internal/sala/`: salas en memoria. Cada sala vive en su propia goroutine y todo cambio pasa por ella; arma la sala de espera, la partida, las fotos con `acciones_posibles` (probadas sobre una copia de la partida) y los turnos de las máquinas.
+- `internal/api/`: WebSocket en `/ws` con `coder/websocket`: sobre, `hola`, origen, límites de tamaño, ritmo y errores. El puesto sale de la conexión.
+- `cmd/api/main.go`: arranque en `127.0.0.1:8080` y apagado ordenado.
+- `docs/`: `protocolo.md` (contrato con el cliente; cambia en el mismo PR que el código) y `learnings.md` con errores ya vividos.
 - `.github/`: workflows (`pruebas.yml`, `codeql.yml`, `calidad.yml`), Dependabot y plantilla de PR.
-- Cuando llegue la red: `cmd/api/main.go`, `internal/{api,config,db,sala}` y `docker/` según la skill `estructura-go`.
+- Cuando llegue la base de datos: `internal/{config,db}` y `docker/` según la skill `estructura-go`.
