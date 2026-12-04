@@ -1,0 +1,42 @@
+# Reglas del repositorio
+
+Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El cliente Godot (`ciudad-lumen-juego`) solo pide acciones y muestra lo que el servidor manda.
+
+## Comandos
+
+- Probar todo: `go vet ./... && go test -count=1 ./...` (obligatorio antes de cada commit; en el CI corre además `-race` y govulncheck)
+- Entregar: `node "D:/NITRO 5/Skills/git/entregar.js" "tipo: descripcion" --probar "go test -count=1 ./..."`
+
+## Reglas
+
+- Leer `docs/learnings.md` antes de empezar y anotar ahí cada error que se repita.
+- Una funcionalidad por rama y por PR; commits `tipo: descripción` en español.
+- Nada de force, reset --hard, amend ni rebase sobre lo publicado; se corrige con `git revert`.
+- Sin atribución a herramientas de IA en commits, PRs ni archivos.
+- Archivos de código de máximo 700 líneas y funciones de máximo 50.
+- El `.env` real no se sube; cada variable nueva va documentada en `docker/.env.example`.
+- Una tarea solo se cierra con las pruebas en verde y su salida pegada en el PR.
+- Antes de fusionar: CodeQL `security-and-quality` en verde y la skill `security-audit` sin hallazgos críticos ni altos.
+
+## Reglas del juego
+
+- Cada número o regla del reglamento que cambie se cambia aquí con su prueba; los comentarios citan la sección (1.15, 1.18).
+- `internal/reglas` es puro: sin red, sin base de datos, sin reloj y sin logs. Todo lo aleatorio entra por la interfaz `Azar` (`AzarSeguro` usa `crypto/rand`; las pruebas usan `azarFijo`).
+- El cliente nunca manda resultados (dados, cartas, montos), solo intenciones. Cada acción valida turno y fase antes de tocar el estado.
+- El índice del jugador sale de la conexión (su asiento), nunca del mensaje del cliente.
+- Lo que va al cliente se arma aparte: nunca se serializa `Partida` entera, porque el orden de los mazos es secreto.
+- Los textos, precios y arriendos del tablero solo existen aquí; el cliente los recibe del servidor.
+- Nada de premios en dinero real, apuestas ni cajas de botín (Ley 643 de 2001); los lúmenes no salen de la partida.
+- Ningún nombre, texto, casilla ni arte de otro juego del género.
+
+## Dependencias
+
+- Go 1.27.4 (`go.mod`). Siguiente PR (red y base de datos): `github.com/coder/websocket` v1.8.15 y `github.com/jackc/pgx/v5` v5.13.0. Nada de `gorilla/websocket` (GO-2026-6278 sin versión arreglada).
+- Ninguna dependencia con vulnerabilidad conocida: govulncheck en cada PR y Dependabot semanal.
+
+## Estructura
+
+- `internal/reglas/`: motor de reglas puro (tablero, dados, turno, compra, arriendo, construcción, comisaría y cartas), con sus pruebas al lado.
+- `docs/`: `learnings.md` con errores ya vividos.
+- `.github/`: workflows (`pruebas.yml`, `codeql.yml`, `calidad.yml`), Dependabot y plantilla de PR.
+- Cuando llegue la red: `cmd/api/main.go`, `internal/{api,config,db,sala}` y `docker/` según la skill `estructura-go`.
