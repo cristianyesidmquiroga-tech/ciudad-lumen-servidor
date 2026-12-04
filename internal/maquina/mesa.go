@@ -3,6 +3,7 @@ package maquina
 import (
 	"errors"
 	"fmt"
+	"strconv"
 
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/reglas"
 )
@@ -23,12 +24,21 @@ func (n Nivel) Ventajas() []string {
 	c := CondicionesDificil
 	return []string{
 		"Calcula dónde se cae más, guarda reserva, completa barrios y bloquea los tuyos.",
-		fmt.Sprintf("Empiezas con L %d; las máquinas con L %d.", c.EfectivoInicial, reglas.EfectivoInicial),
-		fmt.Sprintf("Salida te paga L %d en vez de L %d, menos el predial.", c.PagoSalida, reglas.PagoSalida),
+		fmt.Sprintf("Empiezas con %s; las máquinas con %s.", Lumenes(c.EfectivoInicial), Lumenes(reglas.EfectivoInicial)),
+		fmt.Sprintf("Salida te paga %s en vez de %s, menos el predial.", Lumenes(c.PagoSalida), Lumenes(reglas.PagoSalida)),
 		fmt.Sprintf("El banco se queda con el %d %% de lo que ganas en Salida y en arriendos.", c.Impuesto),
 		"Las máquinas juegan juntas contra ti: no se suben la oferta entre ellas y construyen donde vas a caer.",
 		"Rescate de suerte: después de dos tiradas seguidas de 5 o menos, otra tirada baja se repite una vez.",
 	}
+}
+
+// Lumenes escribe un monto como en el juego: "L 1.500".
+func Lumenes(n int) string {
+	s := strconv.Itoa(n)
+	for i := len(s) - 3; i > 0 && s[i-1] != '-'; i -= 3 {
+		s = s[:i] + "." + s[i:]
+	}
+	return "L " + s
 }
 
 // NombreMaquina es el nombre de la máquina i (desde 0) de una mesa.

@@ -3,6 +3,7 @@ package maquina
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/reglas"
@@ -246,5 +247,16 @@ func TestMesa(t *testing.T) {
 	}
 	if len(Dificil.Ventajas()) < 5 || Facil.String() != "Fácil" || Normal.String() != "Normal" {
 		t.Fatal("textos de nivel")
+	}
+}
+
+func TestLumenes(t *testing.T) {
+	for n, quiere := range map[int]string{0: "L 0", 150: "L 150", 1500: "L 1.500", 2000: "L 2.000", 1234567: "L 1.234.567", -1500: "L -1.500"} {
+		if got := Lumenes(n); got != quiere {
+			t.Fatalf("%d da %q; quería %q", n, got, quiere)
+		}
+	}
+	if !strings.Contains(strings.Join(Dificil.Ventajas(), " "), "L 1.500") {
+		t.Fatal("las ventajas no usan el formato del juego")
 	}
 }

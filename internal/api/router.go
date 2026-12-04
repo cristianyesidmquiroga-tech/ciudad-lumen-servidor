@@ -1,9 +1,7 @@
 package api
 
 import (
-	"net"
 	"net/http"
-	"strings"
 	"sync"
 
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/sala"
@@ -37,21 +35,6 @@ func Router(reg *sala.Registro, t Tiempos, a Acceso) http.Handler {
 func salud(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	_, _ = w.Write([]byte("ok"))
-}
-
-// ipDe usa la IP que agregó el proxy (la última de X-Forwarded-For) solo si hay un proxy confiable delante.
-func (m *manejador) ipDe(r *http.Request) string {
-	if m.acceso.ProxyConfiable {
-		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-			partes := strings.Split(xff, ",")
-			return strings.TrimSpace(partes[len(partes)-1])
-		}
-	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
 }
 
 func (m *manejador) entrar(ip string) bool {
