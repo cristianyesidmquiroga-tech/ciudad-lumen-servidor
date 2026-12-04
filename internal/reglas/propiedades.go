@@ -6,7 +6,10 @@ func (p *Partida) Comprar(j int) error {
 	}
 	precio := p.Tablero.Casillas[p.Pendiente].Precio
 	jug := p.Jugadores[j]
-	if jug.Efectivo < precio {
+	switch {
+	case p.tieneDeudas(j):
+		return ErrDeudaPendiente
+	case jug.Efectivo < precio:
 		return ErrSinFondos
 	}
 	jug.Efectivo -= precio

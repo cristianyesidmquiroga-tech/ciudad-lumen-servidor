@@ -23,6 +23,7 @@ func TestConstruir_Errores(t *testing.T) {
 		{"edificio sin las demás en cuatro", func(p *Partida) { completo(p); niveles(p, pv, 4, 3, 4) }, 0, 1, ErrConstruirDisparejo},
 		{"ya tiene edificio", func(p *Partida) { completo(p); niveles(p, pv, 5, 5, 5) }, 0, 1, ErrConstruccionTope},
 		{"sin efectivo", func(p *Partida) { completo(p); p.Jugadores[0].Efectivo = 59 }, 0, 1, ErrSinFondos},
+		{"con deuda pendiente", func(p *Partida) { completo(p); p.Deudas = []Deuda{{Deudor: 0, Acreedor: 1, Monto: 500}} }, 0, 1, ErrDeudaPendiente},
 		{"banco sin casas", func(p *Partida) { completo(p); p.CasasBanco = 0 }, 0, 1, ErrSinCasasBanco},
 		{"banco sin edificios", func(p *Partida) { completo(p); niveles(p, pv, 4, 4, 4); p.EdificiosBanco = 0 }, 0, 1, ErrSinEdificiosBanco},
 		{"no es su turno", func(p *Partida) { dar(p, 1, pv...) }, 1, 1, ErrNoEsSuTurno},

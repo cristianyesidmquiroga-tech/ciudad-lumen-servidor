@@ -132,3 +132,14 @@ func TestArriendo_SinFondosQuedaDeuda(t *testing.T) {
 	}
 	esperarError(t, p.TerminarTurno(0), ErrDeudaPendiente)
 }
+
+// 1.17: con una deuda sin pagar no se gasta en otra cosa.
+func TestComprar_ConDeudaPendiente(t *testing.T) {
+	p, _ := partidaDePrueba(t, 2)
+	p.Fase, p.Pendiente = FaseComprar, 1
+	p.Deudas = []Deuda{{Deudor: 0, Acreedor: Banco, Monto: 50}}
+	esperarError(t, p.Comprar(0), ErrDeudaPendiente)
+	if p.Propiedades[1].Dueno != Banco || p.Jugadores[0].Efectivo != EfectivoInicial {
+		t.Fatalf("dueño %d efectivo %d", p.Propiedades[1].Dueno, p.Jugadores[0].Efectivo)
+	}
+}

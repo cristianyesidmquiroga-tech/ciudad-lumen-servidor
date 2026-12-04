@@ -56,6 +56,8 @@ func (p *Partida) validarConstruccion(j, casilla int) error {
 		minimo = min(minimo, otra.Nivel)
 	}
 	switch {
+	case p.tieneDeudas(j):
+		return ErrDeudaPendiente
 	case pr.Nivel == NivelEdificio:
 		return ErrConstruccionTope
 	case pr.Nivel != minimo:
