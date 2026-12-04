@@ -1,0 +1,51 @@
+package sala
+
+// Mensaje es el sobre del protocolo (docs/protocolo.md): tipo, número del pedido y datos.
+type Mensaje struct {
+	T string `json:"t"`
+	N int    `json:"n,omitempty"`
+	D any    `json:"d"`
+}
+
+// Error lleva el código del protocolo y el texto que ve el jugador.
+type Error struct {
+	Codigo string
+	Texto  string
+}
+
+func (e *Error) Error() string { return e.Codigo + ": " + e.Texto }
+
+var (
+	ErrFormato        = &Error{"formato", "El mensaje no tiene el formato esperado."}
+	ErrSalaNoExiste   = &Error{"sala_no_existe", "No hay ninguna sala abierta con ese código."}
+	ErrSalaLlena      = &Error{"sala_llena", "La sala ya tiene 6 jugadores."}
+	ErrYaEmpezo       = &Error{"ya_empezo", "La partida ya empezó."}
+	ErrNombre         = &Error{"nombre_rechazado", "Escribe un nombre de 1 a 24 letras que nadie más tenga en la sala."}
+	ErrPersonaje      = &Error{"personaje_ocupado", "Otro jugador ya eligió ese personaje."}
+	ErrNoAnfitrion    = &Error{"no_eres_anfitrion", "Solo quien creó la sala puede hacer eso."}
+	ErrPuesto         = &Error{"puesto_invalido", "Ese puesto no es una máquina."}
+	ErrPocosJugadores = &Error{"pocos_jugadores", "Hacen falta al menos 2 jugadores para empezar."}
+	ErrNoEmpezo       = &Error{"accion_invalida", "La partida todavía no empieza."}
+	ErrNoEsTuTurno    = &Error{"no_es_tu_turno", "Todavía no es tu turno."}
+	ErrSinFondos      = &Error{"sin_fondos", "No te alcanza el efectivo."}
+	ErrRetirado       = &Error{"accion_invalida", "Ya te retiraste de esta subasta."}
+)
+
+// Cliente es una conexión de una persona; la sala le escribe sin bloquearse.
+type Cliente struct {
+	Salida chan Mensaje
+	cerrar func()
+}
+
+// NuevoCliente recibe cómo cortar la conexión si el cliente no alcanza a leer lo que se le manda.
+func NuevoCliente(cerrar func()) *Cliente {
+	return &Cliente{Salida: make(chan Mensaje, 256), cerrar: cerrar}
+}
+
+func (c *Cliente) Enviar(m Mensaje) {
+	select {
+	case c.Salida <- m:
+	default:
+		c.cerrar()
+	}
+}
