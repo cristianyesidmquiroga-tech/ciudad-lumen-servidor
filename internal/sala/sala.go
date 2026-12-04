@@ -2,21 +2,16 @@ package sala
 
 import (
 	"log/slog"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/maquina"
 	"github.com/cristianyesidmquiroga-tech/ciudad-lumen-servidor/internal/reglas"
 )
 
 var (
-	reIdentificador = regexp.MustCompile(`^[a-z0-9_-]{1,24}$`)
-	reColor         = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
-	niveles         = map[string]maquina.Nivel{"facil": maquina.Facil, "normal": maquina.Normal, "dificil": maquina.Dificil}
+	niveles = map[string]maquina.Nivel{"facil": maquina.Facil, "normal": maquina.Normal, "dificil": maquina.Dificil}
 )
 
 type puesto struct {
@@ -121,6 +116,7 @@ func (s *Sala) despues(d time.Duration, f func()) *time.Timer {
 }
 
 func (s *Sala) unirse(nombre string, c *Cliente) error {
+	nombre = limpiarNombre(nombre)
 	return s.hacer(func() error {
 		switch {
 		case s.juego != nil:
@@ -141,25 +137,30 @@ func (s *Sala) unirse(nombre string, c *Cliente) error {
 	})
 }
 
-// Elegir cambia lo que venga: personaje, color o ficha.
+// Elegir cambia lo que venga: personaje, color o ficha, de las listas cerradas y sin repetir entre personas.
 func (s *Sala) Elegir(c *Cliente, personaje, color, ficha string) error {
-	if (personaje != "" && !reIdentificador.MatchString(personaje)) || (ficha != "" && !reIdentificador.MatchString(ficha)) ||
-		(color != "" && !reColor.MatchString(color)) {
+	color = strings.ToLower(color)
+	if !vacioOEn(personaje, Personajes) || !vacioOEn(color, Colores) || !vacioOEn(ficha, Fichas) {
 		return ErrFormato
 	}
 	return s.enEspera(c, false, func(pu *puesto) error {
-		if personaje != "" {
-			for _, otro := range s.puestos {
-				if otro != pu && otro.personaje == personaje {
-					return ErrPersonaje
-				}
-			}
-			pu.personaje = personaje
+		switch {
+		case personaje != "" && s.usadoPorPersona(pu, func(o *puesto) string { return o.personaje }, personaje):
+			return ErrPersonaje
+		case color != "" && s.usadoPorPersona(pu, func(o *puesto) string { return o.color }, color):
+			return ErrColor
+		case ficha != "" && s.usadoPorPersona(pu, func(o *puesto) string { return o.ficha }, ficha):
+			return ErrFicha
 		}
-		pu.color = cambiar(pu.color, strings.ToLower(color))
+		pu.personaje = cambiar(pu.personaje, personaje)
+		pu.color = cambiar(pu.color, color)
 		pu.ficha = cambiar(pu.ficha, ficha)
 		return nil
 	})
+}
+
+func vacioOEn(v string, lista []string) bool {
+	return v == "" || slices.Contains(lista, v)
 }
 
 func (s *Sala) AgregarMaquina(c *Cliente, nivel string) error {
@@ -289,15 +290,38 @@ func (s *Sala) avisarSala() {
 	}
 }
 
-// nombrarMaquinas usa el mismo nombre que maquina.Mesa, para encontrar cada puesto en la partida.
+// nombrarMaquinas usa el mismo nombre que maquina.Mesa, para encontrar cada puesto en la partida,
+// y le da a cada máquina el primer personaje, color y ficha que nadie más tenga.
 func (s *Sala) nombrarMaquinas() {
 	k := 0
 	for _, pu := range s.puestos {
-		if pu.maquina {
-			pu.nombre = maquina.NombreMaquina(k, pu.nivel)
-			k++
+		if !pu.maquina {
+			continue
+		}
+		pu.nombre = maquina.NombreMaquina(k, pu.nivel)
+		k++
+		pu.personaje = s.libre(pu, func(o *puesto) string { return o.personaje }, Personajes)
+		pu.color = s.libre(pu, func(o *puesto) string { return o.color }, Colores)
+		pu.ficha = s.libre(pu, func(o *puesto) string { return o.ficha }, Fichas)
+	}
+}
+
+// libre conserva el valor de la máquina si nadie antes en la sala lo tiene; si no, toma el primero sin dueño.
+func (s *Sala) libre(yo *puesto, campo func(*puesto) string, lista []string) string {
+	ocupado := func(v string) bool {
+		return slices.ContainsFunc(s.puestos, func(o *puesto) bool {
+			return o != yo && campo(o) == v && (!o.maquina || slices.Index(s.puestos, o) < slices.Index(s.puestos, yo))
+		})
+	}
+	if actual := campo(yo); actual != "" && !ocupado(actual) {
+		return actual
+	}
+	for _, v := range lista {
+		if !ocupado(v) {
+			return v
 		}
 	}
+	return ""
 }
 
 func (s *Sala) indice(c *Cliente) int {
@@ -309,19 +333,12 @@ func (s *Sala) hayPersonas() bool {
 }
 
 func (s *Sala) nombreUsado(nombre string) bool {
-	return slices.ContainsFunc(s.puestos, func(pu *puesto) bool { return !pu.maquina && strings.EqualFold(pu.nombre, nombre) })
+	return slices.ContainsFunc(s.puestos, func(pu *puesto) bool { return !pu.maquina && mismoNombre(pu.nombre, nombre) })
 }
 
-// nombreValido deja fuera los nombres de máquina para que nadie se haga pasar por una.
-func nombreValido(nombre string) bool {
-	n := utf8.RuneCountInString(nombre)
-	return n >= 1 && n <= 24 && utf8.ValidString(nombre) && strings.TrimSpace(nombre) == nombre &&
-		!strings.ContainsFunc(nombre, esControl) && !strings.HasPrefix(nombre, "Máquina")
-}
-
-// esControl cubre los caracteres invisibles y los que voltean el sentido del texto.
-func esControl(r rune) bool {
-	return unicode.IsControl(r) || unicode.Is(unicode.Cf, r)
+// usadoPorPersona dice si otra persona ya tiene ese valor; las máquinas ceden el suyo.
+func (s *Sala) usadoPorPersona(yo *puesto, campo func(*puesto) string, valor string) bool {
+	return slices.ContainsFunc(s.puestos, func(pu *puesto) bool { return pu != yo && !pu.maquina && campo(pu) == valor })
 }
 
 func cambiar(actual, nuevo string) string {

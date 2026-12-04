@@ -30,7 +30,7 @@ func TestSala_Unirse(t *testing.T) {
 	esError(t, err, ErrSalaNoExiste)
 	_, err = r.Unirse(s.Codigo, "ana", leo.Cliente)
 	esError(t, err, ErrNombre)
-	for _, malo := range []string{"", " Leo", "Máquina 1 (Fácil)", "Leo\nBeto", "Leo\x00", "Leo‮", "un nombre que pasa de veinticuatro letras"} {
+	for _, malo := range []string{"", "L", "Máquina 1 (Fácil)", "Leo\u202e", "Leo\x00", "Leo :)", "www.leo.co", "Hp", "p3rr4", "Hijueputa123", "un nombre de más de dieciséis"} {
 		_, err = r.Unirse(s.Codigo, malo, leo.Cliente)
 		esError(t, err, ErrNombre)
 	}
@@ -49,15 +49,51 @@ func TestSala_ElegirPersonajeColorFicha(t *testing.T) {
 	leo := nuevaPersona()
 	_, err := r.Unirse(s.Codigo, "Leo", leo.Cliente)
 	ok(t, err)
-	ok(t, s.Elegir(ana.Cliente, "gato", "#2F9C95", "farol"))
+	ok(t, s.Elegir(ana.Cliente, "gato", "#30A46C", "torre"))
 	esError(t, s.Elegir(leo.Cliente, "gato", "", ""), ErrPersonaje)
-	ok(t, s.Elegir(ana.Cliente, "", "", "barco"))
-	for _, malo := range [][3]string{{"Gato", "", ""}, {"", "rojo", ""}, {"", "", "ficha con espacios"}} {
+	esError(t, s.Elegir(leo.Cliente, "", "#30a46c", ""), ErrColor)
+	esError(t, s.Elegir(leo.Cliente, "", "", "torre"), ErrFicha)
+	ok(t, s.Elegir(ana.Cliente, "", "", "chiva"))
+	ok(t, s.Elegir(leo.Cliente, "perro", "#e5484d", "torre"))
+	for _, malo := range [][3]string{{"Gato", "", ""}, {"dragon", "", ""}, {"", "rojo", ""}, {"", "#000000", ""}, {"", "", "farol"}} {
 		esError(t, s.Elegir(ana.Cliente, malo[0], malo[1], malo[2]), ErrFormato)
 	}
 	v := enSala(s, func() SalaVista { return s.vista(0) })
-	if pu := v.Puestos[0]; pu.Personaje != "gato" || pu.Color != "#2f9c95" || pu.Ficha != "barco" {
+	if pu := v.Puestos[0]; pu.Personaje != "gato" || pu.Color != "#30a46c" || pu.Ficha != "chiva" || v.Habilidades {
 		t.Fatalf("puesto %+v", pu)
+	}
+}
+
+func TestSala_NombresComoElFormulario(t *testing.T) {
+	r := NuevoRegistro(opcionesPrueba(1))
+	s, _ := crearSala(t, r, "  Ana   María ")
+	v := enSala(s, func() SalaVista { return s.vista(0) })
+	if v.Puestos[0].Nombre != "Ana María" {
+		t.Fatalf("nombre %q", v.Puestos[0].Nombre)
+	}
+	for _, repetido := range []string{"ana maria", "AnA MaRíA", "4na Maria"} {
+		_, err := r.Unirse(s.Codigo, repetido, nuevaPersona().Cliente)
+		esError(t, err, ErrNombre)
+	}
+	_, err := r.Unirse(s.Codigo, "Jose_2", nuevaPersona().Cliente)
+	ok(t, err)
+}
+
+func TestSala_MaquinasTomanLoQueQuedaLibre(t *testing.T) {
+	r := NuevoRegistro(opcionesPrueba(1))
+	s, ana := crearSala(t, r, "Ana")
+	ok(t, s.AgregarMaquina(ana.Cliente, "facil"))
+	ok(t, s.AgregarMaquina(ana.Cliente, "normal"))
+	v := enSala(s, func() SalaVista { s.nombrarMaquinas(); return s.vista(0) })
+	m1, m2 := v.Puestos[1], v.Puestos[2]
+	if m1.Personaje != "gato" || m1.Ficha != "torre" || m1.Color != Colores[0] || m2.Personaje != "perro" || m2.Ficha != "chiva" {
+		t.Fatalf("máquinas %+v %+v", m1, m2)
+	}
+	ok(t, s.Elegir(ana.Cliente, "gato", Colores[0], "chiva"))
+	v = enSala(s, func() SalaVista { return s.vista(0) })
+	m1, m2 = v.Puestos[1], v.Puestos[2]
+	if m1.Personaje == "gato" || m1.Color == Colores[0] || m2.Ficha == "chiva" || m1.Personaje == m2.Personaje || m1.Ficha == m2.Ficha {
+		t.Fatalf("las máquinas no cedieron: %+v %+v", m1, m2)
 	}
 }
 

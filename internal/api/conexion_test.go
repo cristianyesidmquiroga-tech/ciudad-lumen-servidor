@@ -161,7 +161,7 @@ func TestConexion_DosPersonasEnUnaSala(t *testing.T) {
 	if got := leo.error(leo.mandar("empezar", nil)); got != "no_eres_anfitrion" {
 		t.Fatalf("código %s", got)
 	}
-	ana.mandar("elegir", map[string]string{"personaje": "gato", "color": "#2f9c95", "ficha": "farol"})
+	ana.mandar("elegir", map[string]string{"personaje": "gato", "color": "#30a46c", "ficha": "torre"})
 	ana.mandar("empezar", nil)
 	f := decodificar[fotoPrueba](t, leo.esperar("foto", nil))
 	otro, yo := leo, ana
@@ -196,11 +196,11 @@ func TestConexion_PartidaCompletaContraLaMaquina(t *testing.T) {
 	srv, reg := servidor(t, rapido)
 	ana := saludado(t, srv)
 	ana.mandar("crear_sala", map[string]string{"nombre": "Ana"})
-	ana.mandar("elegir", map[string]string{"personaje": "llama", "ficha": "farol"})
+	ana.mandar("elegir", map[string]string{"personaje": "llama", "ficha": "paraguas"})
 	ana.mandar("agregar_maquina", map[string]string{"nivel": "dificil"})
 	ana.mandar("empezar", nil)
 	f, eventos := jugarHastaElFin(t, ana)
-	if f.Ganador < 0 || f.Jugadores[f.Ganador].Nombre != "Máquina 1 (Difícil)" || !f.Jugadores[f.Yo].Quebrado || f.Jugadores[f.Yo].Ficha != "farol" {
+	if f.Ganador < 0 || f.Jugadores[f.Ganador].Nombre != "Máquina 1 (Difícil)" || !f.Jugadores[f.Yo].Quebrado || f.Jugadores[f.Yo].Ficha != "paraguas" {
 		t.Fatalf("final %+v", f)
 	}
 	for _, tipo := range []string{"dados", "movimiento", "subasta", "retiro", "arriendo", "quiebra", "fin"} {

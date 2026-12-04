@@ -15,17 +15,19 @@ const eventoRetiro reglas.TipoEvento = "retiro"
 
 // juego es la partida en curso; jugadores[j] es el puesto del jugador j del motor, que baraja el orden.
 type juego struct {
-	p         *reglas.Partida
-	jugadores []*puesto
-	casillas  []casillaFoto
-	enCurso   bool
-	subasta   *reglas.Subasta
-	oferta    int
-	retirados map[int]bool
-	reloj     *time.Timer
-	limite    time.Time
-	fallos    int
-	parado    bool
+	p           *reglas.Partida
+	jugadores   []*puesto
+	casillas    []casillaFoto
+	enCurso     bool
+	subasta     *reglas.Subasta
+	oferta      int
+	retirados   map[int]bool
+	reloj       *time.Timer
+	limite      time.Time
+	fallos      int
+	parado      bool
+	ganador     int
+	ultimaCarta *eventoFoto
 }
 
 func nuevoJuego(op Opciones, puestos []*puesto) (*juego, error) {
@@ -51,7 +53,7 @@ func nuevoJuego(op Opciones, puestos []*puesto) (*juego, error) {
 	if err != nil {
 		return nil, ErrPocosJugadores
 	}
-	g := &juego{p: p, casillas: casillasFoto(op.Tablero), retirados: map[int]bool{}}
+	g := &juego{p: p, casillas: casillasFoto(op.Tablero), retirados: map[int]bool{}, ganador: -1}
 	for _, j := range p.Jugadores {
 		i := slices.IndexFunc(puestos, func(pu *puesto) bool { return pu.nombre == j.Nombre })
 		g.jugadores = append(g.jugadores, puestos[i])
@@ -89,7 +91,7 @@ func (s *Sala) aplicar(j int, d DatosAccion) error {
 	g := s.juego
 	if d.Accion == "retirarse" {
 		if !g.puedeRetirarse(j) {
-			return &Error{"accion_invalida", "No hay una subasta de la que te puedas retirar."}
+			return &Error{"sin_subasta", "No hay una subasta de la que te puedas retirar."}
 		}
 		g.retirar(j)
 		return nil
@@ -125,8 +127,12 @@ func (s *Sala) difundirA(quien *Cliente, n int) {
 		_ = g.p.CerrarSubasta()
 		s.vigilarSubasta()
 	}
+	if g.p.Fase != reglas.FaseTerminada && !g.personasEnJuego() {
+		_ = g.p.TerminarPorPatrimonio()
+		s.vigilarSubasta()
+	}
 	if len(g.p.Eventos) > 0 {
-		evs := eventosFoto(g.p)
+		evs := g.eventosFoto()
 		g.p.Eventos = nil
 		for _, pu := range g.jugadores {
 			if pu.cliente != nil {
@@ -271,9 +277,12 @@ func (g *juego) nivelDe(j int) (maquina.Nivel, bool) {
 	return maquina.Normal, pu.cliente == nil
 }
 
-func (g *juego) ganador() int {
-	if g.p.Fase != reglas.FaseTerminada {
-		return -1
+// personasEnJuego es falso cuando solo quedan máquinas: ahí la partida se cierra por patrimonio (1.18).
+func (g *juego) personasEnJuego() bool {
+	for j, pu := range g.jugadores {
+		if !pu.maquina && !g.p.Jugadores[j].Quebrado {
+			return true
+		}
 	}
-	return slices.IndexFunc(g.p.Jugadores, func(j *reglas.Jugador) bool { return !j.Quebrado })
+	return false
 }

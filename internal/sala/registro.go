@@ -51,7 +51,7 @@ func NuevoRegistro(op Opciones) *Registro {
 
 // Crear abre una sala con c como anfitrión en el puesto 0.
 func (r *Registro) Crear(nombre string, c *Cliente) (*Sala, error) {
-	if !nombreValido(nombre) {
+	if !nombreValido(limpiarNombre(nombre)) {
 		return nil, ErrNombre
 	}
 	r.mu.Lock()
