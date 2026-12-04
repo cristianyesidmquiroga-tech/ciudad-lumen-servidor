@@ -1,7 +1,9 @@
 package sala
 
 import (
-	"crypto/rand"
+	crand "crypto/rand"
+	"io"
+	"math/rand/v2"
 	"strings"
 	"sync"
 	"time"
@@ -23,6 +25,35 @@ type Opciones struct {
 	Tablero       *reglas.Tablero
 	MaxSalas      int
 	Inactividad   time.Duration
+	// Registro recibe una línea JSON por evento; solo se usa en desarrollo.
+	Registro io.Writer
+}
+
+// AzarConSemilla da dados y mazos repetibles para las pruebas de punta a punta; varias salas lo comparten.
+func AzarConSemilla(semilla uint64) reglas.Azar {
+	return &azarFijo{r: rand.New(rand.NewPCG(semilla, semilla))}
+}
+
+type azarFijo struct {
+	mu sync.Mutex
+	r  *rand.Rand
+}
+
+func (a *azarFijo) Intn(n int) int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.r.IntN(n)
+}
+
+type escritorSeguro struct {
+	mu sync.Mutex
+	w  io.Writer
+}
+
+func (e *escritorSeguro) Write(b []byte) (int, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.w.Write(b)
 }
 
 // OpcionesLocales son las del juego real: dados con crypto/rand y una pausa para ver a las máquinas.
@@ -46,6 +77,9 @@ type Registro struct {
 }
 
 func NuevoRegistro(op Opciones) *Registro {
+	if op.Registro != nil {
+		op.Registro = &escritorSeguro{w: op.Registro}
+	}
 	return &Registro{salas: map[string]*Sala{}, op: op}
 }
 
@@ -99,7 +133,7 @@ func nuevoCodigo() string {
 	tope := byte(256 / len(letrasCodigo) * len(letrasCodigo))
 	buf := make([]byte, 1)
 	for b.Len() < largoCodigo {
-		_, _ = rand.Read(buf)
+		_, _ = crand.Read(buf)
 		if buf[0] < tope {
 			b.WriteByte(letrasCodigo[int(buf[0])%len(letrasCodigo)])
 		}

@@ -1,6 +1,7 @@
 package sala
 
 import (
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"slices"
@@ -134,6 +135,7 @@ func (s *Sala) difundirA(quien *Cliente, n int) {
 	if len(g.p.Eventos) > 0 {
 		evs := g.eventosFoto()
 		g.p.Eventos = nil
+		s.anotar(evs)
 		for _, pu := range g.jugadores {
 			if pu.cliente != nil {
 				pu.cliente.Enviar(Mensaje{T: "eventos", N: numero(pu.cliente, quien, n), D: map[string]any{"eventos": evs}})
@@ -146,6 +148,17 @@ func (s *Sala) difundirA(quien *Cliente, n int) {
 		}
 	}
 	s.programarMaquina()
+}
+
+// anotar escribe cada evento en el registro de desarrollo, si hay uno.
+func (s *Sala) anotar(evs []eventoFoto) {
+	if s.op.Registro == nil {
+		return
+	}
+	for _, e := range evs {
+		linea, _ := json.Marshal(map[string]any{"sala": s.Codigo, "evento": e})
+		_, _ = s.op.Registro.Write(append(linea, '\n'))
+	}
 }
 
 func numero(c, quien *Cliente, n int) int {

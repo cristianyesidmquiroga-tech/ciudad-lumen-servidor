@@ -30,9 +30,15 @@ func main() {
 	if *revisarSalud {
 		os.Exit(salud(cfg.Direccion))
 	}
+	op, cerrarRegistro, err := opciones(cfg)
+	if err != nil {
+		slog.Error("no se pudo abrir el registro de eventos", "error", err)
+		os.Exit(1)
+	}
+	defer cerrarRegistro()
 	acceso := api.Acceso{Origenes: cfg.Origenes, ExigirOrigen: cfg.ExigirOrigen, ProxyConfiable: cfg.ProxyConfiable, ConexionesPorIP: conexionesPorIP}
 	srv := &http.Server{
-		Handler:           api.Router(sala.NuevoRegistro(sala.OpcionesLocales()), api.TiemposLocales(), acceso),
+		Handler:           api.Router(sala.NuevoRegistro(op), api.TiemposLocales(), acceso),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
@@ -54,6 +60,25 @@ func main() {
 	apagar, cancelar := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancelar()
 	_ = srv.Shutdown(apagar)
+}
+
+// opciones aplica la semilla y el registro de desarrollo; config ya los rechazó si el servidor está publicado.
+func opciones(cfg config.Config) (sala.Opciones, func(), error) {
+	op := sala.OpcionesLocales()
+	if cfg.Semilla != nil {
+		az := sala.AzarConSemilla(*cfg.Semilla)
+		op.Azar, op.AzarMaquina = az, az
+		slog.Warn("semilla de desarrollo activa: los dados se repiten", "semilla", *cfg.Semilla)
+	}
+	if cfg.RegistroEventos == "" {
+		return op, func() {}, nil
+	}
+	f, err := os.OpenFile(cfg.RegistroEventos, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	if err != nil {
+		return op, nil, err
+	}
+	op.Registro = f
+	return op, func() { _ = f.Close() }, nil
 }
 
 // salud pregunta por /salud en el puerto propio; la imagen no trae curl ni wget.
