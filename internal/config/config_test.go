@@ -33,6 +33,22 @@ func TestCargar_Produccion(t *testing.T) {
 	}
 }
 
+func TestCargar_DesarrolloSoloEnEstePC(t *testing.T) {
+	c, err := Cargar(entorno(map[string]string{"SEMILLA_DESARROLLO": "42", "REGISTRO_EVENTOS": "eventos.jsonl"}))
+	if err != nil || c.Semilla == nil || *c.Semilla != 42 || c.RegistroEventos != "eventos.jsonl" {
+		t.Fatalf("%+v %v", c, err)
+	}
+	for _, vars := range []map[string]string{
+		{"DIRECCION": "0.0.0.0:8080", "SEMILLA_DESARROLLO": "42"},
+		{"DIRECCION": "0.0.0.0:8080", "REGISTRO_EVENTOS": "e.jsonl"},
+		{"SEMILLA_DESARROLLO": "cuarenta"},
+	} {
+		if _, err := Cargar(entorno(vars)); err == nil {
+			t.Fatalf("aceptó %v", vars)
+		}
+	}
+}
+
 func TestCargar_ValoresQueNoSirven(t *testing.T) {
 	for _, vars := range []map[string]string{
 		{"DIRECCION": "8080"},

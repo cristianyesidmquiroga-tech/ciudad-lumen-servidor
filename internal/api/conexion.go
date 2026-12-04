@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	VersionProtocolo = 1
+	VersionProtocolo = 2
 	limiteMensaje    = 4096
 	plazoEscritura   = 5 * time.Second
 	erroresPorMinuto = 10

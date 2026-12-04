@@ -54,7 +54,7 @@ func (p *Partida) caerEnPropiedad(j, casilla int) {
 		p.Fase = FaseComprar
 	case pr.Dueno != j:
 		if monto := p.Arriendo(casilla); monto > 0 {
-			p.evento(Evento{Tipo: EventoArriendo, Jugador: j, Casilla: casilla, Monto: monto})
+			p.evento(Evento{Tipo: EventoArriendo, Jugador: j, Casilla: casilla, Monto: monto, A: pr.Dueno})
 			p.saldar(Deuda{Deudor: j, Acreedor: pr.Dueno, Monto: monto, Arriendo: true})
 		}
 	}

@@ -234,7 +234,7 @@ func (p *Partida) saldar(d Deuda) {
 	jug := p.Jugadores[d.Deudor]
 	if jug.Efectivo < d.Monto {
 		p.Deudas = append(p.Deudas, d)
-		p.evento(Evento{Tipo: EventoDeuda, Jugador: d.Deudor, Monto: d.Monto})
+		p.evento(Evento{Tipo: EventoDeuda, Jugador: d.Deudor, Monto: d.Monto, A: d.Acreedor})
 		return
 	}
 	jug.Efectivo -= d.Monto
@@ -246,7 +246,7 @@ func (p *Partida) saldar(d Deuda) {
 		}
 		acreedor.Efectivo += recibe
 	}
-	p.evento(Evento{Tipo: EventoPago, Jugador: d.Deudor, Monto: d.Monto})
+	p.evento(Evento{Tipo: EventoPago, Jugador: d.Deudor, Monto: d.Monto, A: d.Acreedor})
 }
 
 func (p *Partida) cobrarAlBanco(j, monto int) {

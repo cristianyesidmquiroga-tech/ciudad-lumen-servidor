@@ -168,7 +168,7 @@ func (p *Partida) Quebrar(j int) error {
 	}
 	p.liquidar(j, heredero)
 	p.Jugadores[j].Quebrado = true
-	p.evento(Evento{Tipo: EventoQuiebra, Jugador: j})
+	p.evento(Evento{Tipo: EventoQuiebra, Jugador: j, A: heredero})
 	p.despuesDeQuiebra(j)
 	return nil
 }
@@ -237,6 +237,23 @@ func (p *Partida) traspasar(casilla, heredero int) {
 	if pr.Hipotecada {
 		p.pagar(heredero, Banco, p.Tablero.Casillas[casilla].Hipoteca*RecargoDeshipoteca/100)
 	}
+}
+
+// TerminarPorPatrimonio cierra la partida y gana el activo con más patrimonio (1.18); Monto es ese patrimonio.
+func (p *Partida) TerminarPorPatrimonio() error {
+	if p.Fase == FaseTerminada {
+		return ErrPartidaTerminada
+	}
+	mejor := -1
+	for i, j := range p.Jugadores {
+		if !j.Quebrado && (mejor < 0 || p.Patrimonio(i) > p.Patrimonio(mejor)) {
+			mejor = i
+		}
+	}
+	p.Fase = FaseTerminada
+	p.Subasta = nil
+	p.evento(Evento{Tipo: EventoFin, Jugador: mejor, Monto: p.Patrimonio(mejor)})
+	return nil
 }
 
 // despuesDeQuiebra cierra la partida con un solo jugador en pie o pasa el turno de quien quebró.

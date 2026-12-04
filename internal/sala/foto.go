@@ -22,7 +22,7 @@ var mazos = map[reglas.TipoMazo]string{reglas.MazoSorpresa: "sorpresa", reglas.M
 
 type casillaFoto struct {
 	Nombre    string `json:"nombre"`
-	Tipo      int    `json:"tipo"`
+	Tipo      string `json:"tipo"`
 	Barrio    int    `json:"barrio"`
 	Precio    int    `json:"precio"`
 	Casa      int    `json:"casa"`
@@ -77,6 +77,8 @@ type Foto struct {
 	Turno       int            `json:"turno"`
 	Fase        string         `json:"fase"`
 	OtraTirada  bool           `json:"otra_tirada"`
+	Pares       int            `json:"pares_seguidos"`
+	UltimaCarta *eventoFoto    `json:"ultima_carta"`
 	Pendiente   int            `json:"pendiente"`
 	Subasta     *subastaFoto   `json:"subasta"`
 	Deudas      []deudaFoto    `json:"deudas"`
@@ -95,6 +97,8 @@ type eventoFoto struct {
 	Carta   int               `json:"carta,omitempty"`
 	Texto   string            `json:"texto,omitempty"`
 	Mazo    string            `json:"mazo,omitempty"`
+	A       *int              `json:"a,omitempty"`
+	Motivo  string            `json:"motivo,omitempty"`
 }
 
 type puestoVista struct {
@@ -115,6 +119,8 @@ type SalaVista struct {
 	Yo        int           `json:"yo"`
 	Puestos   []puestoVista `json:"puestos"`
 	Ventajas  []string      `json:"ventajas"`
+	// Habilidades de personaje: todavía no se aplican en esta versión.
+	Habilidades bool `json:"habilidades"`
 }
 
 func casillasFoto(t *reglas.Tablero) []casillaFoto {
@@ -124,7 +130,7 @@ func casillasFoto(t *reglas.Tablero) []casillaFoto {
 		if c.Tipo == reglas.TipoCalle {
 			arriendos = c.Arriendos[:]
 		}
-		out[i] = casillaFoto{c.Nombre, int(c.Tipo), int(c.Barrio), c.Precio, c.Casa, c.Hipoteca, arriendos}
+		out[i] = casillaFoto{c.Nombre, c.Tipo.Clave(), int(c.Barrio), c.Precio, c.Casa, c.Hipoteca, arriendos}
 	}
 	return out
 }
@@ -134,9 +140,9 @@ func (g *juego) foto(yo int) Foto {
 	f := Foto{
 		Casillas: g.casillas, Barrios: p.Tablero.Barrios,
 		Duenos: map[string]int{}, Niveles: map[string]int{}, Hipotecadas: []int{}, Deudas: []deudaFoto{},
-		Turno: p.Turno, Fase: fases[p.Fase], OtraTirada: p.OtraTirada, Pendiente: -1,
+		Turno: p.Turno, Fase: fases[p.Fase], OtraTirada: p.OtraTirada, Pares: p.ParesSeguidos, UltimaCarta: g.ultimaCarta, Pendiente: -1,
 		Banco:   bancoFoto{p.CasasBanco, p.EdificiosBanco},
-		Ganador: g.ganador(), Yo: yo, Acciones: g.posibles(yo),
+		Ganador: g.ganador, Yo: yo, Acciones: g.posibles(yo),
 	}
 	if p.Fase == reglas.FaseComprar {
 		f.Pendiente = p.Pendiente
@@ -182,16 +188,41 @@ func (g *juego) subastaFoto() *subastaFoto {
 	return &subastaFoto{s.Casilla, s.Oferta, s.Postor, retirados, max(0, segundos)}
 }
 
-func eventosFoto(p *reglas.Partida) []eventoFoto {
+// eventosFoto arma los eventos para el cliente y recuerda la última carta y el ganador.
+func (g *juego) eventosFoto() []eventoFoto {
+	p := g.p
 	out := make([]eventoFoto, len(p.Eventos))
 	for i, e := range p.Eventos {
 		out[i] = eventoFoto{Tipo: e.Tipo, Jugador: e.Jugador, Casilla: e.Casilla, Monto: e.Monto, Dados: e.Dados, Carta: e.Carta}
-		if e.Tipo == reglas.EventoCarta {
+		switch {
+		case e.Tipo.LlevaA():
+			a := e.A
+			out[i].A = &a
+		case e.Tipo == reglas.EventoCarta:
 			c := p.Tablero.Carta(e.Carta)
 			out[i].Texto, out[i].Mazo = c.Texto, mazos[c.Mazo]
+			carta := out[i]
+			g.ultimaCarta = &carta
+		case e.Tipo == reglas.EventoFin:
+			out[i].Motivo = motivoFin(p)
+			g.ganador = e.Jugador
 		}
 	}
 	return out
+}
+
+// motivoFin: con un solo jugador en pie es "ultimo_en_pie"; si siguen varios, se cerró por patrimonio.
+func motivoFin(p *reglas.Partida) string {
+	activos := 0
+	for _, j := range p.Jugadores {
+		if !j.Quebrado {
+			activos++
+		}
+	}
+	if activos == 1 {
+		return "ultimo_en_pie"
+	}
+	return "patrimonio"
 }
 
 func (s *Sala) vista(yo int) SalaVista {

@@ -60,11 +60,14 @@ func TestJuego_CasillaFueraDelTableroNoRompe(t *testing.T) {
 	s, turno, _ := partidaDeDos(t, opcionesPrueba(3))
 	for _, a := range conCasilla {
 		for _, c := range []int{-1, 999} {
-			esError(t, s.Accion(turno.Cliente, 1, DatosAccion{Accion: a, Casilla: c}), &Error{Codigo: "accion_invalida"})
+			if err := s.Accion(turno.Cliente, 1, DatosAccion{Accion: a, Casilla: c}); err == nil {
+				t.Fatalf("%s en %d pasó", a, c)
+			}
 		}
 	}
-	esError(t, s.Accion(turno.Cliente, 1, DatosAccion{Accion: "pujar", Monto: 10}), &Error{Codigo: "accion_invalida"})
-	esError(t, s.Accion(turno.Cliente, 1, DatosAccion{Accion: "retirarse"}), &Error{Codigo: "accion_invalida"})
+	esError(t, s.Accion(turno.Cliente, 1, DatosAccion{Accion: "construir", Casilla: 999}), &Error{Codigo: "no_es_calle"})
+	esError(t, s.Accion(turno.Cliente, 1, DatosAccion{Accion: "pujar", Monto: 10}), &Error{Codigo: "sin_subasta"})
+	esError(t, s.Accion(turno.Cliente, 1, DatosAccion{Accion: "retirarse"}), &Error{Codigo: "sin_subasta"})
 }
 
 // enCompra deja al jugador del turno frente a la Calle del Muelle sin comprar.
@@ -102,7 +105,7 @@ func TestJuego_SubastaConRetiro(t *testing.T) {
 	}
 	ok(t, s.Accion(otro.Cliente, 2, DatosAccion{Accion: "retirarse"}))
 	esError(t, s.Accion(otro.Cliente, 3, DatosAccion{Accion: "pujar", Monto: 10}), ErrRetirado)
-	esError(t, s.Accion(turno.Cliente, 4, DatosAccion{Accion: "pujar", Monto: 15}), &Error{Codigo: "accion_invalida"})
+	esError(t, s.Accion(turno.Cliente, 4, DatosAccion{Accion: "pujar", Monto: 15}), &Error{Codigo: "puja_invalida"})
 	ok(t, s.Accion(turno.Cliente, 5, DatosAccion{Accion: "pujar", Monto: 10}))
 	f = turno.esperar(t, "foto", func(m Mensaje) bool { return m.N == 5 }).D.(Foto)
 	if f.Subasta != nil || f.Duenos["1"] != f.Yo || f.Fase != "final" {
@@ -185,6 +188,9 @@ func TestJuego_PartidaCompletaContraMaquinas(t *testing.T) {
 			if f.Ganador < 0 || f.Jugadores[f.Ganador].Nombre == "Ana" || !f.Jugadores[f.Yo].Quebrado {
 				t.Fatalf("ganador %d %+v", f.Ganador, f.Jugadores)
 			}
+			if f.Casillas[0].Tipo != "salida" || f.Casillas[1].Tipo != "calle" || f.UltimaCarta == nil || f.UltimaCarta.Mazo == "" {
+				t.Fatalf("foto sin tipos en texto o sin última carta: %+v %+v", f.Casillas[:2], f.UltimaCarta)
+			}
 			for tipo := range vistos {
 				if !slices.Contains(eventosDocumentados, tipo) {
 					t.Fatalf("evento %q fuera del protocolo", tipo)
@@ -223,6 +229,9 @@ func jugar(t *testing.T, s *Sala, p *persona, parar func(Foto) bool) (Foto, map[
 		if m.T == "eventos" {
 			for _, e := range m.D.(map[string]any)["eventos"].([]eventoFoto) {
 				vistos[e.Tipo] = true
+				if e.Tipo.LlevaA() != (e.A != nil) || (e.Tipo == reglas.EventoCarta && e.Texto == "") {
+					t.Fatalf("evento sin sus datos: %+v", e)
+				}
 			}
 		}
 		if m.T != "foto" || (esperando && m.N != n) {
@@ -241,5 +250,36 @@ func jugar(t *testing.T, s *Sala, p *persona, parar func(Foto) bool) (Foto, map[
 			t.Fatalf("acción ofrecida y rechazada: %v (%v)", err, nombresDe(f.Acciones))
 		}
 		esperando = true
+	}
+}
+
+func TestJuego_SinPersonasTerminaPorPatrimonio(t *testing.T) {
+	r := NuevoRegistro(opcionesPrueba(7))
+	s, ana := crearSala(t, r, "Ana")
+	ok(t, s.AgregarMaquina(ana.Cliente, "facil"))
+	ok(t, s.AgregarMaquina(ana.Cliente, "facil"))
+	ok(t, s.Empezar(ana.Cliente))
+	ana.esperar(t, "foto", nil)
+	_ = s.hacer(func() error {
+		g := s.juego
+		j := slices.IndexFunc(g.jugadores, func(pu *puesto) bool { return !pu.maquina })
+		g.p.Jugadores[j].Quebrado = true
+		s.difundir()
+		return nil
+	})
+	conFin := func(m Mensaje) bool {
+		ev := m.D.(map[string]any)["eventos"].([]eventoFoto)
+		return ev[len(ev)-1].Tipo == reglas.EventoFin
+	}
+	ev := ana.esperar(t, "eventos", conFin).D.(map[string]any)["eventos"].([]eventoFoto)
+	fin := ev[len(ev)-1]
+	f := ana.esperar(t, "foto", nil).D.(Foto)
+	if fin.Tipo != reglas.EventoFin || fin.Motivo != "patrimonio" || f.Fase != "terminada" || f.Ganador != fin.Jugador {
+		t.Fatalf("fin %+v foto %s ganador %d", fin, f.Fase, f.Ganador)
+	}
+	for _, j := range f.Jugadores {
+		if !j.Quebrado && j.Patrimonio > f.Jugadores[f.Ganador].Patrimonio {
+			t.Fatal("no ganó el de mayor patrimonio")
+		}
 	}
 }

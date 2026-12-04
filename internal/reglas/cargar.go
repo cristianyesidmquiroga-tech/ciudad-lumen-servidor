@@ -44,6 +44,16 @@ var tiposCasilla = map[string]TipoCasilla{
 	"parque": TipoParque, "a_la_comisaria": TipoALaComisaria,
 }
 
+// Clave es el nombre del tipo en el JSON del tablero ("calle", "estacion"...).
+func (t TipoCasilla) Clave() string {
+	for clave, tipo := range tiposCasilla {
+		if tipo == t {
+			return clave
+		}
+	}
+	return ""
+}
+
 var tiposMazo = map[string]TipoMazo{"sorpresa": MazoSorpresa, "caja_vecinal": MazoCajaVecinal}
 
 var acciones = map[string]Accion{
