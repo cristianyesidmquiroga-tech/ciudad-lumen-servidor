@@ -181,6 +181,29 @@ func TestCualquierTablero_CartasDeMovimiento(t *testing.T) {
 	})
 }
 
+func TestCualquierTablero_SubastaAlNoComprar(t *testing.T) {
+	enCadaTablero(t, func(t *testing.T, tab *Tablero) {
+		p, az := partidaEn(t, tab, 3)
+		calle := tab.CallesDeBarrio(1)[0]
+		p.Jugadores[0].Posicion = (calle - 4 + tab.NumCasillas()) % tab.NumCasillas()
+		az.dados([2]int{1, 3})
+		if err := p.Tirar(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := p.NoComprar(0); err != nil {
+			t.Fatal(err)
+		}
+		antes := p.Jugadores[0].Efectivo
+		pujar(t, p, puja{1, 10}, puja{2, 110}, puja{0, 160})
+		if err := p.CerrarSubasta(); err != nil {
+			t.Fatal(err)
+		}
+		if p.Propiedades[calle].Dueno != 0 || p.Jugadores[0].Efectivo != antes-160 || p.Fase != FaseFinal {
+			t.Fatalf("dueño %d efectivo %d fase %d", p.Propiedades[calle].Dueno, p.Jugadores[0].Efectivo, p.Fase)
+		}
+	})
+}
+
 // primeraMovida ignora lo que pase después, como otra carta en la casilla de llegada.
 func primeraMovida(p *Partida) int {
 	for _, e := range p.Eventos {

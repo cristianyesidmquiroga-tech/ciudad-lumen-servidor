@@ -73,18 +73,14 @@ func TestTirar_DoblesDanOtraTirada(t *testing.T) {
 	if err := p.Tirar(0); err != nil {
 		t.Fatal(err)
 	}
-	if err := p.NoComprar(0); err != nil {
-		t.Fatal(err)
-	}
+	rechazarCalle(t, p, 0)
 	if p.Fase != FaseTirar {
 		t.Fatalf("tras dobles la fase es %d; quería volver a tirar", p.Fase)
 	}
 	if err := p.Tirar(0); err != nil {
 		t.Fatal(err)
 	}
-	if err := p.NoComprar(0); err != nil {
-		t.Fatal(err)
-	}
+	rechazarCalle(t, p, 0)
 	if p.Fase != FaseFinal || p.Jugadores[0].Posicion != 7 {
 		t.Fatalf("fase %d posición %d", p.Fase, p.Jugadores[0].Posicion)
 	}
@@ -98,9 +94,7 @@ func TestTirar_TresDoblesVaALaComisaria(t *testing.T) {
 		if err := p.Tirar(0); err != nil {
 			t.Fatal(err)
 		}
-		if err := p.NoComprar(0); err != nil {
-			t.Fatal(err)
-		}
+		rechazarCalle(t, p, 0)
 	}
 	if err := p.Tirar(0); err != nil {
 		t.Fatal(err)
@@ -164,7 +158,7 @@ func TestComisaria_TirarAdentro(t *testing.T) {
 					j.Posicion, j.Efectivo, j.EnComisaria, j.IntentosComisaria, p.Fase)
 			}
 			if tc.fase == FaseComprar {
-				_ = p.NoComprar(0)
+				rechazarCalle(t, p, 0)
 				if p.Fase != FaseFinal {
 					t.Fatalf("al salir le dejaron tirar otra vez")
 				}

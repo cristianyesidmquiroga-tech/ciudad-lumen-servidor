@@ -17,14 +17,13 @@ func (p *Partida) Comprar(j int) error {
 	return nil
 }
 
-// NoComprar deja la calle en el banco; la subasta obligatoria se engancha aquí.
+// NoComprar abre la subasta obligatoria de 1.8.
 func (p *Partida) NoComprar(j int) error {
 	if err := p.validarTurno(j, FaseComprar); err != nil {
 		return err
 	}
 	p.evento(Evento{Tipo: EventoSinCompra, Jugador: j, Casilla: p.Pendiente})
-	p.Fase = FaseFinal
-	p.cerrarAccion()
+	p.abrirSubasta(j, p.Pendiente)
 	return nil
 }
 

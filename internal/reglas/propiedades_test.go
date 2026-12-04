@@ -1,6 +1,9 @@
 package reglas
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestComprar(t *testing.T) {
 	p, az := partidaDePrueba(t, 2)
@@ -32,16 +35,21 @@ func TestComprar_SinFondos(t *testing.T) {
 	}
 }
 
-func TestNoComprar_LaCalleSigueEnElBanco(t *testing.T) {
+func TestNoComprar_AbreLaSubasta(t *testing.T) {
 	p, az := partidaDePrueba(t, 2)
 	esperarError(t, p.NoComprar(0), ErrFaseInvalida)
 	az.dados([2]int{1, 3})
 	_ = p.Tirar(0)
+	esperarError(t, p.NoComprar(1), ErrNoEsSuTurno)
 	if err := p.NoComprar(0); err != nil {
 		t.Fatal(err)
 	}
-	if p.Propiedades[4].Dueno != Banco || p.Jugadores[0].Efectivo != 2000 || p.Fase != FaseFinal {
-		t.Fatalf("dueño %d efectivo %d fase %d", p.Propiedades[4].Dueno, p.Jugadores[0].Efectivo, p.Fase)
+	if p.Fase != FaseSubasta || *p.Subasta != (Subasta{Casilla: 4, Postor: Banco}) || p.Propiedades[4].Dueno != Banco {
+		t.Fatalf("fase %d subasta %+v dueño %d", p.Fase, p.Subasta, p.Propiedades[4].Dueno)
+	}
+	quiere := []TipoEvento{EventoDados, EventoMovimiento, EventoSinCompra, EventoSubasta}
+	if !slices.Equal(tipos(p.Eventos), quiere) {
+		t.Fatalf("eventos = %v; quería %v", tipos(p.Eventos), quiere)
 	}
 }
 
