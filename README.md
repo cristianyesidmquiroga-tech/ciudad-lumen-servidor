@@ -40,7 +40,7 @@ El motor de reglas en `internal/reglas`, sin red ni base de datos:
 go run ./cmd/api
 ```
 
-El servidor escucha solo en `ws://127.0.0.1:8080/ws` y solo acepta páginas de `localhost` o `127.0.0.1` (o el juego de escritorio, que no manda origen). Las salas viven en memoria: una persona crea la sala, agrega máquinas (fácil, normal o difícil) y empieza. El contrato con el cliente está en [`docs/protocolo.md`](docs/protocolo.md). Se apaga con Ctrl+C.
+Para publicarlo en Coolify, ver [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md). En local, el servidor escucha solo en `ws://127.0.0.1:8080/ws` y solo acepta páginas de `localhost` o `127.0.0.1` (o el juego de escritorio, que no manda origen). Las salas viven en memoria: una persona crea la sala, agrega máquinas (fácil, normal o difícil) y empieza. El contrato con el cliente está en [`docs/protocolo.md`](docs/protocolo.md). Se apaga con Ctrl+C.
 
 | Carpeta | Qué hace |
 |---|---|
