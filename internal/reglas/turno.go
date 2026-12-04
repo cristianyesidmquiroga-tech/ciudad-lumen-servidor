@@ -22,9 +22,9 @@ func (p *Partida) Tirar(j int) error {
 		return nil
 	}
 	p.OtraTirada = false
-	if t.Dobles() {
-		p.DoblesSeguidos++
-		if p.DoblesSeguidos == 3 {
+	if t.Par() {
+		p.ParesSeguidos++
+		if p.ParesSeguidos == 3 {
 			p.enviarAComisaria(j)
 			return nil
 		}
@@ -90,10 +90,10 @@ func (p *Partida) validarSalidaComisaria(j int) error {
 	return nil
 }
 
-// Con dobles sale sin volver a tirar; al tercer fallo paga la multa y avanza igual.
+// Con par sale sin volver a tirar; al tercer fallo paga la multa y avanza igual.
 func (p *Partida) tirarEnComisaria(j int, t Tirada) {
 	jug := p.Jugadores[j]
-	if !t.Dobles() {
+	if !t.Par() {
 		jug.IntentosComisaria++
 		if jug.IntentosComisaria < IntentosSalida {
 			return
@@ -120,7 +120,7 @@ func (p *Partida) enviarAComisaria(j int) {
 	jug.EnComisaria = true
 	jug.IntentosComisaria = 0
 	p.OtraTirada = false
-	p.DoblesSeguidos = 0
+	p.ParesSeguidos = 0
 	p.Fase = FaseFinal
 	p.evento(Evento{Tipo: EventoComisaria, Jugador: j, Casilla: jug.Posicion})
 }
@@ -163,7 +163,7 @@ func (p *Partida) resolverCasilla(j int) {
 	}
 }
 
-// cerrarAccion deja otra tirada solo si hubo dobles y nada la cortó.
+// cerrarAccion deja otra tirada solo si salió par y nada la cortó.
 func (p *Partida) cerrarAccion() {
 	if p.Fase == FaseComprar || p.Fase == FaseTerminada {
 		return

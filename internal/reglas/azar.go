@@ -37,7 +37,7 @@ func TirarDados(a Azar) Tirada {
 
 func (t Tirada) Suma() int { return t.A + t.B }
 
-func (t Tirada) Dobles() bool { return t.A == t.B }
+func (t Tirada) Par() bool { return t.A == t.B }
 
 func barajar[T any](a Azar, s []T) {
 	for i := len(s) - 1; i > 0; i-- {

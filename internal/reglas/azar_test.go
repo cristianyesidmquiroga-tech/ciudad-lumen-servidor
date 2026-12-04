@@ -23,9 +23,9 @@ func TestAzarSeguro_RangoDeDados(t *testing.T) {
 
 func TestTirada(t *testing.T) {
 	casos := []struct {
-		dados  [2]int
-		suma   int
-		dobles bool
+		dados [2]int
+		suma  int
+		par   bool
 	}{
 		{[2]int{3, 4}, 7, false},
 		{[2]int{2, 2}, 4, true},
@@ -36,8 +36,8 @@ func TestTirada(t *testing.T) {
 		az := &azarFijo{}
 		az.dados(tc.dados)
 		d := TirarDados(az)
-		if d.A != tc.dados[0] || d.B != tc.dados[1] || d.Suma() != tc.suma || d.Dobles() != tc.dobles {
-			t.Errorf("tirada %v: %+v suma %d dobles %v", tc.dados, d, d.Suma(), d.Dobles())
+		if d.A != tc.dados[0] || d.B != tc.dados[1] || d.Suma() != tc.suma || d.Par() != tc.par {
+			t.Errorf("tirada %v: %+v suma %d par %v", tc.dados, d, d.Suma(), d.Par())
 		}
 	}
 }
