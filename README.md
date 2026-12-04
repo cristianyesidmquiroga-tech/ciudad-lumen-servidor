@@ -24,7 +24,7 @@ El motor de reglas en `internal/reglas`, sin red ni base de datos:
 | Archivo | Qué decide |
 |---|---|
 | `tableros/lumen.json` | El tablero de ejemplo: 36 casillas, 24 calles en 8 barrios, 4 estaciones, banco y las 32 cartas |
-| `tablero.go`, `cargar.go` | Lee el tablero de datos y rechaza lo que el motor no sabe jugar; nada del tamaño queda fijo en el código |
+| `tablero.go`, `cargar.go` | Lee el tablero de datos (al menos 8 casillas y múltiplo de 4, para que cierre en cuadrado) y rechaza lo que el motor no sabe jugar; nada del tamaño queda fijo en el código |
 | `azar.go` | Dados y barajas con `crypto/rand`; las pruebas inyectan valores fijos |
 | `partida.go` | Jugadores (2 a 6, L 2.000 cada uno), banco según el tablero, predial, patrimonio, deudas y cambio de turno |
 | `turno.go` | Tirar, dobles, tres dobles, Salida (L 150 menos predial) y la Comisaría |

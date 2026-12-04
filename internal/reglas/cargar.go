@@ -84,8 +84,8 @@ func CargarTablero(datos []byte) (*Tablero, error) {
 }
 
 func (t *Tablero) cargarCasillas(casillas []datosCasilla) error {
-	if len(casillas) < 4 {
-		return invalido("necesita al menos 4 casillas y tiene %d", len(casillas))
+	if len(casillas) < 8 || len(casillas)%4 != 0 {
+		return invalido("las casillas deben cerrar en cuadrado: al menos 8 y múltiplo de 4, no %d", len(casillas))
 	}
 	if t.CasasBanco <= 0 || t.EdificiosBanco <= 0 {
 		return invalido("el banco necesita casas y edificios")

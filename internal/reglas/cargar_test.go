@@ -30,7 +30,8 @@ func TestCargarTablero_Invalidos(t *testing.T) {
 		formato  string
 		contiene string
 	}{
-		{"sin casillas", func(d *datosTablero) { d.Casillas = nil }, "", "al menos 4"},
+		{"sin casillas", func(d *datosTablero) { d.Casillas = nil }, "", "cerrar en cuadrado"},
+		{"no cierra en cuadrado", func(d *datosTablero) { d.Casillas = append(d.Casillas, datosCasilla{Nombre: "Extra", Tipo: "parque"}) }, "", "cerrar en cuadrado"},
 		{"Salida fuera de la casilla 0", func(d *datosTablero) { d.Casillas[0], d.Casillas[2] = d.Casillas[2], d.Casillas[0] }, "", "Salida va una sola vez"},
 		{"dos Salidas", func(d *datosTablero) { d.Casillas[2] = datosCasilla{Nombre: "Otra", Tipo: "salida"} }, "", "Salida va una sola vez"},
 		{"sin Comisaría", func(d *datosTablero) { d.Casillas[5] = datosCasilla{Nombre: "Nada", Tipo: "parque"} }, "", "exactamente una Comisaría"},
