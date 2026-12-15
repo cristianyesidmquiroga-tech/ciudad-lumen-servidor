@@ -11,7 +11,7 @@ go vet ./...
 go test -count=1 ./...
 ```
 
-Requires Go 1.27.4. No database yet; the only module is `github.com/coder/websocket`.
+Requires Go 1.27.5. No database yet; the only module is `github.com/coder/websocket`.
 
 </details>
 
@@ -51,7 +51,7 @@ Para publicarlo en Coolify, ver [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md). En l
 
 ## Cómo probar
 
-Requiere Go 1.27.4.
+Requiere Go 1.27.5.
 
 ```bash
 go vet ./...
