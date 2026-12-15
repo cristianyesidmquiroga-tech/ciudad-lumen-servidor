@@ -37,7 +37,7 @@ Servidor autoritativo de Ciudad Lumen: decide dados, cartas, dinero y reglas. El
 
 ## Dependencias
 
-- Go 1.27.4 (`go.mod`) y `github.com/coder/websocket` v1.8.15. Cuando llegue la base de datos: `github.com/jackc/pgx/v5` v5.13.0. Nada de `gorilla/websocket` (GO-2026-6278 sin versión arreglada).
+- Go 1.27.5 (`go.mod`) y `github.com/coder/websocket` v1.8.15. Cuando llegue la base de datos: `github.com/jackc/pgx/v5` v5.13.0. Nada de `gorilla/websocket` (GO-2026-6278 sin versión arreglada).
 - Ninguna dependencia con vulnerabilidad conocida: govulncheck en cada PR y Dependabot semanal.
 
 ## Estructura
